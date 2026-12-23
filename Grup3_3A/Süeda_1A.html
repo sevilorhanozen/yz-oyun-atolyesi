@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Balıkları Yakalamaca</title>
+    <style>
+        /* Temel Sıfırlama ve Okyanus Arka Planı */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            touch-action: none;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(180deg, #0284c7 0%, #0369a1 40%, #0c4a6e 100%);
+        }
+
+        /* Okyanus Dekorları (Baloncuklar & Yosunlar) */
+        .bubble {
+            position: absolute;
+            bottom: -50px;
+            background: rgba(255, 255, 255, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            animation: rise linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        @keyframes rise {
+            0% { transform: translateY(0) translateX(0); opacity: 0.8; }
+            50% { transform: translateY(-50vh) translateX(20px); opacity: 0.6; }
+            100% { transform: translateY(-110vh) translateX(-15px); opacity: 0; }
+        }
+
+        .seaweed {
+            position: absolute;
+            bottom: -10px;
+            width: 40px;
+            height: 140px;
+            background: linear-gradient(0deg, #065f46, #10b981);
+            border-radius: 50% 50% 0 0;
+            transform-origin: bottom center;
+            animation: sway 4s ease-in-out infinite alternate;
+            opacity: 0.7;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        @keyframes sway {
+            0% { transform: rotate(-10deg) skewX(-5deg); }
+            100% { transform: rotate(10deg) skewX(5deg); }
+        }
+
+        /* Aşama 0: Giriş Tekne Ekranı */
+        #boat-screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 12;
+            cursor: pointer;
+            transition: opacity 0.6s ease;
+        }
+
+        #boat-btn {
+            font-size: 8.5rem;
+            filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.35));
+            animation: sway 3s ease-in-out infinite alternate;
+            transition: transform 0.2s ease;
+        }
+
+        #boat-btn:active {
+            transform: scale(0.92);
+        }
+
+        .escape-fish {
+            position: fixed;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #ffffff;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            border: 3px solid #ffffff;
+            border-radius: 999px;
+            padding: 8px 18px;
+            pointer-events: none;
+            z-index: 40;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+        }
+
+        /* Aşama 1: Fanus Ekranı */
+        #fanus-screen {
+            position: absolute;
+            inset: 0;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: opacity 0.5s ease;
+        }
+
+        .fanus-wrapper {
+            position: relative;
+            width: 280px;
+            height: 280px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+            filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.4));
+            touch-action: manipulation;
+        }
+
+        .fanus-wrapper:active {
+            transform: scale(0.92);
+        }
+
+        .fanus-wrapper.shake {
+            animation: fanusShake 0.4s ease;
+        }
+
+        @keyframes fanusShake {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-8deg) scale(1.05); }
+            50% { transform: rotate(8deg) scale(1.05); }
+            75% { transform: rotate(-4deg) scale(1.02); }
+        }
+
+        #current-number {
+            position: absolute;
+            font-size: 5.5rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            pointer-events: none;
+            top: 52%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        #groups-preview {
+            display: flex;
+            gap: 14px;
+            margin-top: 28px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 0 16px;
+        }
+
+        .group-pill {
+            display: flex;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            padding: 8px 12px;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .num-ball {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: 800;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .num-ball.filled {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #1e293b;
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.4);
+            transform: scale(1.08);
+        }
+
+        /* Aşama 2: Oyun Ekranı */
+        #game-screen {
+            position: absolute;
+            inset: 0;
+            display: none;
+            z-index: 10;
+            touch-action: none;
+        }
+
+        #hud {
+            position: absolute;
+            top: 14px;
+            left: 16px;
+            right: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .hud-badge {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 999px;
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+            font-weight: 900;
+            font-size: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .target-letter-badge {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border: 4px solid #ffffff;
+            color: #0f172a;
+            font-size: 2.2rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.5);
+        }
+
+        .target-letter-big {
+            width: 96px;
+            height: 96px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            border: 5px solid #ffffff;
+            color: #ffffff;
+            font-size: 3.6rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+
+        .timer-badge {
+            font-size: 1.9rem;
+            min-width: 82px;
+            justify-content: center;
+            transition: background 0.3s, transform 0.2s;
+        }
+
+        .timer-badge.danger {
+            background: rgba(220, 38, 38, 0.85);
+            animation: pulse 0.6s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        .active-group-balls {
+            display: flex;
+            gap: 6px;
+        }
+
+        .active-ball {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38bdf8, #0284c7);
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15rem;
+            color: white;
+            font-weight: 900;
+        }
+
+        #ocean-field {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: 15;
+            touch-action: none;
+        }
+
+        /* Olta ve Kanca Animasyonu */
+        #fishing-line {
+            position: fixed;
+            top: 0;
+            width: 3px;
+            height: 0;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
+            pointer-events: none;
+            z-index: 25;
+            transform: translateX(-50%);
+            transition: height 0.14s ease-out;
+        }
+
+        #fishing-hook {
+            position: absolute;
+            bottom: -22px;
+            left: -11px;
+            width: 24px;
+            height: 24px;
+        }
+
+        /* Balık Elemanı */
+        .fish {
+            position: absolute;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s;
+            filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.3));
+            will-change: transform, left, top;
+            touch-action: none;
+        }
+
+        .fish:active {
+            transform: scale(0.85);
+        }
+
+        .fish-svg {
+            width: 190px;
+            height: 120px;
+        }
+
+        .fish-text {
+            position: absolute;
+            font-size: 2.15rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+            pointer-events: none;
+            letter-spacing: 1px;
+        }
+
+        .fish.pop {
+            animation: fishPop 0.35s ease forwards;
+            pointer-events: none;
+        }
+
+        .fish.wrong-shake {
+            animation: wrongShake 0.45s ease;
+            filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.95)) drop-shadow(0 0 6px rgba(254, 202, 202, 0.9));
+        }
+
+        .fish.wrong-shake .fish-text {
+            text-shadow: 0 0 12px rgba(239, 68, 68, 1), 0 0 24px rgba(220, 38, 38, 0.95), 0 2px 4px rgba(0, 0, 0, 0.8);
+            color: #fee2e2;
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0) rotate(0deg); }
+            20% { transform: translateX(-14px) rotate(-8deg); }
+            40% { transform: translateX(14px) rotate(8deg); }
+            60% { transform: translateX(-10px) rotate(-5deg); }
+            80% { transform: translateX(10px) rotate(5deg); }
+        }
+
+        @keyframes fishPop {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.4); opacity: 0.9; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        /* Geçiş / Akvaryum / Final Katmanı */
+        #transition-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(12, 74, 110, 0.8);
+            backdrop-filter: blur(8px);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            z-index: 30;
+            padding: 16px;
+        }
+
+        .next-btn {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 5px solid #ffffff;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.5);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            touch-action: manipulation;
+        }
+
+        .next-btn:active {
+            transform: scale(0.9);
+        }
+
+        .restart-btn {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 5px solid white;
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+            touch-action: manipulation;
+        }
+
+        .group-display-balls {
+            display: flex;
+            gap: 16px;
+        }
+
+        .big-ball {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            border: 4px solid #ffffff;
+            color: #0f172a;
+            font-size: 2.2rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Takım Akvaryumu (Grup Sonrası Yem Atma Ekranı) */
+        .team-aquarium {
+            position: relative;
+            width: min(92vw, 720px);
+            height: min(56vh, 400px);
+            background: linear-gradient(180deg, rgba(56, 189, 248, 0.45) 0%, rgba(2, 132, 199, 0.72) 100%);
+            border: 8px solid rgba(255, 255, 255, 0.85);
+            border-radius: 36px;
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4), inset 0 12px 30px rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        .aquarium-sand {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 36px;
+            background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+            border-radius: 50% 50% 0 0 / 18px 18px 0 0;
+            pointer-events: none;
+        }
+
+        .aq-fish {
+            position: absolute;
+            width: 96px;
+            height: 60px;
+            pointer-events: none;
+            transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1), top 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s ease;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+            transform: translate(-50%, -50%);
+        }
+
+        .aq-food {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fde68a, #d97706);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            animation: foodSink 1.4s ease-in forwards;
+        }
+
+        @keyframes foodSink {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+            70% { opacity: 0.9; transform: translate(-50%, calc(-50% + 55px)) scale(0.95); }
+            100% { opacity: 0; transform: translate(-50%, calc(-50% + 95px)) scale(0.2); }
+        }
+
+        /* Oyun Sonu Kutlama */
+        .celebration-fishes {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+            max-width: 90vw;
+        }
+
+        .cute-fish {
+            animation: fishDance 1.6s ease-in-out infinite alternate;
+            filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+        }
+
+        .cute-fish:nth-child(even) {
+            animation-direction: alternate-reverse;
+            animation-duration: 1.9s;
+        }
+
+        @keyframes fishDance {
+            0% { transform: translateY(0) rotate(-8deg) scale(1); }
+            50% { transform: translateY(-14px) rotate(6deg) scale(1.08); }
+            100% { transform: translateY(4px) rotate(-6deg) scale(1); }
+        }
+
+        .clap-row {
+            display: flex;
+            gap: 16px;
+            font-size: 3.4rem;
+        }
+
+        .clap-emoji {
+            display: inline-block;
+            animation: clapPulse 0.7s ease-in-out infinite alternate;
+        }
+
+        .clap-emoji:nth-child(2) { animation-delay: 0.15s; }
+        .clap-emoji:nth-child(3) { animation-delay: 0.3s; }
+        .clap-emoji:nth-child(4) { animation-delay: 0.45s; }
+        .clap-emoji:nth-child(5) { animation-delay: 0.6s; }
+
+        @keyframes clapPulse {
+            0% { transform: scale(1) rotate(-6deg); }
+            100% { transform: scale(1.22) rotate(8deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Okyanus Dekoru -->
+    <div id="ocean-decor"></div>
+
+    <!-- Aşama 0: Giriş Tekne Ekranı -->
+    <div id="boat-screen">
+        <div id="boat-btn">⛵</div>
+    </div>
+
+    <!-- Aşama 1: Fanus Ekranı -->
+    <div id="fanus-screen">
+        <div id="fanus-group-label" style="display:flex;align-items:center;gap:14px;margin-bottom:18px;color:#fff;font-size:1.7rem;font-weight:900;text-shadow:0 3px 10px rgba(0,0,0,0.4);">
+            <span id="fanus-group-title">1. Grup</span>
+            <span id="fanus-target-letter" style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#fbbf24,#f59e0b);border:3px solid #fff;color:#0f172a;display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 6px 16px rgba(245,158,11,0.5);">Y</span>
+        </div>
+        <div class="fanus-wrapper" id="fanus-btn">
+            <svg viewBox="0 0 260 260" width="260" height="260">
+                <ellipse cx="130" cy="48" rx="68" ry="16" fill="rgba(255,255,255,0.45)" stroke="#ffffff" stroke-width="5"/>
+                <circle cx="130" cy="145" r="102" fill="rgba(56,189,248,0.35)" stroke="#ffffff" stroke-width="6"/>
+                <path d="M 48 135 Q 130 165 212 135 A 90 90 0 0 1 48 135 Z" fill="rgba(2,132,199,0.55)"/>
+                <ellipse cx="92" cy="108" rx="14" ry="26" fill="rgba(255,255,255,0.35)" transform="rotate(-28 92 108)"/>
+            </svg>
+            <div id="current-number"></div>
+        </div>
+        <div id="groups-preview"></div>
+    </div>
+
+    <!-- Aşama 2: Oyun Ekranı -->
+    <div id="game-screen">
+        <div id="hud">
+            <div class="hud-badge">
+                <div class="target-letter-badge" id="hud-target-letter">Y</div>
+                <div class="active-group-balls" id="hud-group-balls"></div>
+            </div>
+            <div class="hud-badge timer-badge" id="hud-timer">20</div>
+            <div class="hud-badge">
+                <span>🪣</span><span id="count-total">0</span>
+            </div>
+        </div>
+        <div id="ocean-field"></div>
+    </div>
+
+    <!-- Olta Çizgisi -->
+    <div id="fishing-line">
+        <svg id="fishing-hook" viewBox="0 0 24 24">
+            <path d="M12 2 v12 a5 5 0 1 1 -8 -3" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+    </div>
+
+    <!-- Grup Arası / Takım Akvaryumu / Final -->
+    <div id="transition-overlay"></div>
+
+    <script>
+        const boatScreen = document.getElementById('boat-screen');
+        const boatBtn = document.getElementById('boat-btn');
+        const fanusScreen = document.getElementById('fanus-screen');
+        const fanusBtn = document.getElementById('fanus-btn');
+        const currentNumberEl = document.getElementById('current-number');
+        const groupsPreviewEl = document.getElementById('groups-preview');
+        const fanusGroupTitleEl = document.getElementById('fanus-group-title');
+        const fanusTargetLetterEl = document.getElementById('fanus-target-letter');
+        const gameScreen = document.getElementById('game-screen');
+        const hudTargetLetter = document.getElementById('hud-target-letter');
+        const hudGroupBalls = document.getElementById('hud-group-balls');
+        const hudTimer = document.getElementById('hud-timer');
+        const countTotalEl = document.getElementById('count-total');
+        const oceanField = document.getElementById('ocean-field');
+        const fishingLine = document.getElementById('fishing-line');
+        const transitionOverlay = document.getElementById('transition-overlay');
+
+        // 1. Sınıf ses grupları: a,n,e,t,i,l,o,k,u,r,ı,m,ü,s,ö,y,d
+        const ALLOWED_REGEX = /^[anetilokurımüsüöyd]+$/i;
+        const Y_WORDS = ['ay', 'yat', 'yol', 'yay', 'tay', 'yıl', 'koy', 'oyun', 'maya', 'yeni', 'yurt', 'yön', 'yemek', 'tüy']
+            .filter(w => ALLOWED_REGEX.test(w) && w.includes('y'));
+        const D_WORDS = ['da', 'dal', 'dede', 'dil', 'dolu', 'dört', 'dün', 'dere', 'ada', 'oda', 'odun', 'duman', 'dünya', 'deri']
+            .filter(w => ALLOWED_REGEX.test(w) && w.includes('d'));
+        const NON_TARGET_WORDS = ['elma', 'masa', 'kalem', 'okul', 'anne', 'tane', 'nane', 'lale', 'ot', 'at', 'kale', 'ok', 'kum', 'süt', 'ön']
+            .filter(w => ALLOWED_REGEX.test(w) && !w.includes('y') && !w.includes('d'));
+
+        const FISH_COLORS = [
+            { body: '#f97316', fin: '#fb923c' },
+            { body: '#ec4899', fin: '#f472b6' },
+            { body: '#a855f7', fin: '#c084fc' },
+            { body: '#10b981', fin: '#34d399' },
+            { body: '#eab308', fin: '#facc15' },
+            { body: '#ef4444', fin: '#f87171' }
+        ];
+
+        let poolNumbers = Array.from({ length: 35 }, (_, i) => i + 1);
+        let selectedNumbers = [];
+        let groups = [];
+        let currentGroupIndex = 0;
+        let currentTargetLetter = 'y';
+        let timeLeft = 20;
+        let timerInterval = null;
+        let rodTimeout = null;
+        let audioCtx = null;
+
+        let activeFishes = [];
+        let animFrame = null;
+        let isPlaying = false;
+        let totalCaught = 0;
+        let boatTriggered = false;
+        let currentRoundCaughtFishes = [];
+        let isFanusLocked = false;
+
+        function unlockAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playTone(freq, type = 'sine', duration = 0.12, vol = 0.15) {
+            try {
+                unlockAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playSplashSound() {
+            playTone(320, 'sine', 0.12, 0.14);
+            setTimeout(() => playTone(480, 'sine', 0.1, 0.12), 60);
+        }
+
+        function initOceanDecor() {
+            const decor = document.getElementById('ocean-decor');
+            if (!decor) return;
+            decor.innerHTML = '';
+            for (let i = 0; i < 14; i++) {
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                const size = 14 + Math.random() * 28;
+                b.style.width = size + 'px';
+                b.style.height = size + 'px';
+                b.style.left = Math.random() * 100 + '%';
+                b.style.animationDuration = (6 + Math.random() * 8) + 's';
+                b.style.animationDelay = (-Math.random() * 10) + 's';
+                decor.appendChild(b);
+            }
+            for (let i = 0; i < 6; i++) {
+                const s = document.createElement('div');
+                s.className = 'seaweed';
+                s.style.left = (8 + i * 17) + '%';
+                s.style.height = (90 + Math.random() * 80) + 'px';
+                decor.appendChild(s);
+            }
+        }
+
+        function resetGame() {
+            if (timerInterval) clearInterval(timerInterval);
+            if (animFrame) cancelAnimationFrame(animFrame);
+            if (rodTimeout) clearTimeout(rodTimeout);
+
+            poolNumbers = Array.from({ length: 35 }, (_, i) => i + 1);
+            selectedNumbers = [];
+            groups = [];
+            currentGroupIndex = 0;
+            isFanusLocked = false;
+            currentRoundCaughtFishes = [];
+            totalCaught = 0;
+            boatTriggered = false;
+            isPlaying = false;
+            activeFishes = [];
+            oceanField.innerHTML = '';
+            if (countTotalEl) countTotalEl.textContent = '0';
+            currentNumberEl.textContent = '';
+
+            renderFanusSlotsForGroup(0);
+
+            fishingLine.style.height = '0px';
+            gameScreen.style.display = 'none';
+            transitionOverlay.style.display = 'none';
+            fanusScreen.style.display = 'none';
+            boatScreen.style.display = 'flex';
+            boatScreen.style.opacity = '1';
+        }
+
+        function renderFanusSlotsForGroup(gIdx) {
+            const targetLetter = (gIdx % 2 === 0) ? 'Y' : 'D';
+            if (fanusGroupTitleEl) fanusGroupTitleEl.textContent = `${gIdx + 1}. Grup`;
+            if (fanusTargetLetterEl) fanusTargetLetterEl.textContent = targetLetter;
+
+            groupsPreviewEl.innerHTML = '';
+            const pill = document.createElement('div');
+            pill.className = 'group-pill';
+            for (let m = 0; m < 3; m++) {
+                const ball = document.createElement('div');
+                ball.className = 'num-ball';
+                ball.id = `slot-${gIdx * 3 + m}`;
+                pill.appendChild(ball);
+            }
+            groupsPreviewEl.appendChild(pill);
+        }
+
+        // Giriş Teknesine Basınca: Y ve D balıkları etrafa kaçar, ardından Fanus ekranı açılır
+        boatScreen.addEventListener('click', () => {
+            if (boatTriggered) return;
+            boatTriggered = true;
+            unlockAudio();
+            playSplashSound();
+
+            const rect = boatBtn.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            const labels = ['Y', 'D', 'Y', 'D', 'Y', 'D'];
+            labels.forEach((lbl, idx) => {
+                const ef = document.createElement('div');
+                ef.className = 'escape-fish';
+                ef.textContent = `🐟 ${lbl}`;
+                ef.style.left = cx + 'px';
+                ef.style.top = cy + 'px';
+                ef.style.transform = 'translate(-50%, -50%) scale(0.8)';
+                document.body.appendChild(ef);
+
+                const angle = (Math.PI * 2 * idx) / labels.length + (Math.random() - 0.5) * 0.3;
+                const dist = Math.min(window.innerWidth, window.innerHeight) * 0.42;
+                requestAnimationFrame(() => {
+                    ef.style.transform = `translate(calc(-50% + ${Math.cos(angle) * dist}px), calc(-50% + ${Math.sin(angle) * dist}px)) scale(1.15)`;
+                    ef.style.opacity = '0';
+                });
+                setTimeout(() => ef.remove(), 950);
+            });
+
+            setTimeout(() => {
+                boatScreen.style.opacity = '0';
+                setTimeout(() => {
+                    boatScreen.style.display = 'none';
+                    fanusScreen.style.display = 'flex';
+                    fanusScreen.style.opacity = '1';
+                }, 450);
+            }, 650);
+        });
+
+        function showFanusForNextGroup() {
+            const nextGroupIdx = Math.floor(selectedNumbers.length / 3);
+            renderFanusSlotsForGroup(nextGroupIdx);
+            isFanusLocked = false;
+            currentNumberEl.textContent = '';
+            transitionOverlay.style.display = 'none';
+            gameScreen.style.display = 'none';
+            fanusScreen.style.display = 'flex';
+            fanusScreen.style.opacity = '1';
+        }
+
+        // Fanusa Tıklama (Her grup için 3 kişi seçilir -> hemen o 3 kişi oynar)
+        fanusBtn.addEventListener('click', () => {
+            unlockAudio();
+            if (isFanusLocked || selectedNumbers.length >= 12) return;
+
+            fanusBtn.classList.remove('shake');
+            void fanusBtn.offsetWidth;
+            fanusBtn.classList.add('shake');
+
+            const randIdx = Math.floor(Math.random() * poolNumbers.length);
+            const num = poolNumbers.splice(randIdx, 1)[0];
+            const slotIdx = selectedNumbers.length;
+            selectedNumbers.push(num);
+
+            currentNumberEl.textContent = num;
+            currentNumberEl.style.transform = 'translate(-50%, -50%) scale(1.25)';
+            setTimeout(() => {
+                currentNumberEl.style.transform = 'translate(-50%, -50%) scale(1)';
+            }, 150);
+
+            const ballEl = document.getElementById(`slot-${slotIdx}`);
+            if (ballEl) {
+                ballEl.textContent = num;
+                ballEl.classList.add('filled');
+            }
+
+            playTone(523.25 + slotIdx * 20, 'sine', 0.15, 0.18);
+
+            if (selectedNumbers.length % 3 === 0) {
+                isFanusLocked = true;
+                const gIdx = Math.floor(selectedNumbers.length / 3) - 1;
+                groups[gIdx] = selectedNumbers.slice(gIdx * 3, gIdx * 3 + 3);
+                setTimeout(() => {
+                    fanusScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        fanusScreen.style.display = 'none';
+                        showGroupTransition(gIdx);
+                    }, 450);
+                }, 650);
+            }
+        });
+
+        // Grup Başlangıç Ekranı (3 Numara + Hedef Harf + Başlat)
+        function showGroupTransition(groupIdx) {
+            const targetLetter = (groupIdx % 2 === 0) ? 'Y' : 'D';
+            transitionOverlay.innerHTML = `
+                <div class="group-display-balls">
+                    ${groups[groupIdx].map(n => `<div class="big-ball">${n}</div>`).join('')}
+                </div>
+                <div class="target-letter-big">${targetLetter}</div>
+                <button class="next-btn" id="start-round-btn">
+                    <svg viewBox="0 0 24 24" width="54" height="54" fill="currentColor">
+                        <polygon points="6,4 20,12 6,20"/>
+                    </svg>
+                </button>
+            `;
+            transitionOverlay.style.display = 'flex';
+            document.getElementById('start-round-btn').addEventListener('click', () => {
+                unlockAudio();
+                transitionOverlay.style.display = 'none';
+                startGroupRound(groupIdx);
+            });
+        }
+
+        function castRod(x, y) {
+            fishingLine.style.left = x + 'px';
+            fishingLine.style.height = y + 'px';
+            if (rodTimeout) clearTimeout(rodTimeout);
+            rodTimeout = setTimeout(() => {
+                fishingLine.style.height = '0px';
+            }, 180);
+        }
+
+        function startGroupRound(groupIdx) {
+            currentGroupIndex = groupIdx;
+            currentTargetLetter = (groupIdx % 2 === 0) ? 'y' : 'd';
+            timeLeft = 20;
+            isPlaying = true;
+            activeFishes = [];
+            currentRoundCaughtFishes = [];
+            oceanField.innerHTML = '';
+            if (rodTimeout) clearTimeout(rodTimeout);
+            fishingLine.style.height = '0px';
+
+            hudTargetLetter.textContent = currentTargetLetter.toUpperCase();
+            hudGroupBalls.innerHTML = groups[groupIdx].map(n => `<div class="active-ball">${n}</div>`).join('');
+            hudTimer.textContent = timeLeft;
+            hudTimer.classList.remove('danger');
+
+            gameScreen.style.display = 'block';
+
+            for (let i = 0; i < 6; i++) {
+                spawnFish();
+            }
+
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                hudTimer.textContent = timeLeft;
+                if (timeLeft <= 5 && timeLeft > 0) {
+                    hudTimer.classList.add('danger');
+                    playTone(440, 'triangle', 0.08, 0.12);
+                }
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endGroupRound();
+                }
+            }, 1000);
+
+            if (animFrame) cancelAnimationFrame(animFrame);
+            animateFishes();
+        }
+
+        function spawnFish() {
+            if (!isPlaying) return;
+            const isTarget = Math.random() < 0.6;
+            const targetPool = currentTargetLetter === 'y' ? Y_WORDS : D_WORDS;
+            const word = isTarget
+                ? targetPool[Math.floor(Math.random() * targetPool.length)]
+                : NON_TARGET_WORDS[Math.floor(Math.random() * NON_TARGET_WORDS.length)];
+            const color = FISH_COLORS[Math.floor(Math.random() * FISH_COLORS.length)];
+
+            const fishEl = document.createElement('div');
+            fishEl.className = 'fish';
+            const speed = (1.1 + Math.random() * 1.1) * (Math.random() > 0.5 ? 1 : -1);
+            const facingRight = speed > 0;
+            const startX = facingRight ? -210 : window.innerWidth + 20;
+            const minY = 100;
+            const maxY = Math.max(minY + 120, window.innerHeight - 170);
+            const startY = minY + Math.random() * (maxY - minY);
+
+            fishEl.style.left = startX + 'px';
+            fishEl.style.top = startY + 'px';
+            fishEl.innerHTML = `
+                <svg class="fish-svg" viewBox="0 0 160 100" style="transform: ${facingRight ? 'scale(1,1)' : 'scale(-1,1)'};">
+                    <polygon points="35,50 5,20 5,80" fill="${color.fin}" />
+                    <path d="M 65 25 Q 85 5 105 28 Z" fill="${color.fin}" />
+                    <ellipse cx="90" cy="50" rx="58" ry="34" fill="${color.body}" />
+                    <circle cx="128" cy="40" r="7" fill="#ffffff" />
+                    <circle cx="130" cy="40" r="3.5" fill="#0f172a" />
+                </svg>
+                <span class="fish-text">${word}</span>
+            `;
+
+            const fishObj = {
+                el: fishEl,
+                x: startX,
+                y: startY,
+                speed,
+                baseY: startY,
+                phase: Math.random() * Math.PI * 2,
+                alive: true,
+                isTarget,
+                color,
+                word
+            };
+
+            const catchFish = (e) => {
+                e.preventDefault();
+                unlockAudio();
+                if (!isPlaying || !fishObj.alive) return;
+
+                const rect = fishEl.getBoundingClientRect();
+                castRod(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+                if (fishObj.isTarget) {
+                    fishObj.alive = false;
+                    totalCaught++;
+                    currentRoundCaughtFishes.push({ color: fishObj.color, word: fishObj.word });
+                    if (countTotalEl) countTotalEl.textContent = totalCaught;
+                    setTimeout(() => {
+                        fishEl.classList.add('pop');
+                        playTone(620 + Math.random() * 240, 'sine', 0.14, 0.2);
+                        setTimeout(() => {
+                            fishEl.remove();
+                            spawnFish();
+                        }, 300);
+                    }, 100);
+                } else {
+                    fishEl.classList.remove('wrong-shake');
+                    void fishEl.offsetWidth;
+                    fishEl.classList.add('wrong-shake');
+                    playTone(190, 'sawtooth', 0.18, 0.12);
+                }
+            };
+
+            fishEl.addEventListener('pointerdown', catchFish);
+            oceanField.appendChild(fishEl);
+            activeFishes.push(fishObj);
+        }
+
+        function animateFishes() {
+            if (!isPlaying) return;
+            const now = performance.now() / 1000;
+            activeFishes.forEach((f) => {
+                if (!f.alive) return;
+                f.x += f.speed;
+                f.y = f.baseY + Math.sin(now * 2.5 + f.phase) * 18;
+                f.el.style.left = f.x + 'px';
+                f.el.style.top = f.y + 'px';
+
+                if (f.speed > 0 && f.x > window.innerWidth + 220) {
+                    f.x = -210;
+                } else if (f.speed < 0 && f.x < -220) {
+                    f.x = window.innerWidth + 20;
+                }
+            });
+            animFrame = requestAnimationFrame(animateFishes);
+        }
+
+        function endGroupRound() {
+            isPlaying = false;
+            if (animFrame) cancelAnimationFrame(animFrame);
+            gameScreen.style.display = 'none';
+            showTaskCard(currentGroupIndex);
+        }
+
+        // Grup Sonrası Takım Akvaryumu: Kendi yakaladıkları balıklar renk/sayısıyla yüzer, dokununca yem atılır
+        function showTaskCard(completedGroupIdx) {
+            transitionOverlay.innerHTML = '';
+
+            const header = document.createElement('div');
+            header.style.display = 'flex';
+            header.style.flexDirection = 'column';
+            header.style.alignItems = 'center';
+            header.style.gap = '10px';
+            header.innerHTML = `
+                <div style="display:flex;align-items:center;gap:16px;">
+                    <div class="group-display-balls" style="gap: 10px;">
+                        ${groups[completedGroupIdx].map(n => `<div class="big-ball" style="width:56px;height:56px;font-size:1.6rem;">${n}</div>`).join('')}
+                    </div>
+                    <div class="hud-badge" style="font-size:1.7rem;padding:8px 18px;">
+                        <span>🐟</span><span>${currentRoundCaughtFishes.length}</span>
+                    </div>
+                </div>
+                <div style="color:#ffffff;font-weight:800;font-size:1.25rem;text-shadow:0 2px 6px rgba(0,0,0,0.35);">
+                    Akvaryuma dokun, balıklara yem at! 🫧
+                </div>
+            `;
+
+            const aquarium = document.createElement('div');
+            aquarium.className = 'team-aquarium';
+            const sand = document.createElement('div');
+            sand.className = 'aquarium-sand';
+            aquarium.appendChild(sand);
+
+            const aqFishEls = [];
+            currentRoundCaughtFishes.forEach((fData, idx) => {
+                const fEl = document.createElement('div');
+                fEl.className = 'aq-fish';
+                const startX = 15 + ((idx * 23) % 70) + (Math.random() * 10 - 5);
+                const startY = 22 + ((idx * 19) % 52);
+                const facingRight = Math.random() > 0.5;
+                fEl.style.left = startX + '%';
+                fEl.style.top = startY + '%';
+                fEl.innerHTML = `
+                    <svg viewBox="0 0 160 100" width="100%" height="100%" style="transform: ${facingRight ? 'scale(1,1)' : 'scale(-1,1)'};">
+                        <polygon points="35,50 5,20 5,80" fill="${fData.color.fin}" />
+                        <path d="M 65 25 Q 85 5 105 28 Z" fill="${fData.color.fin}" />
+                        <ellipse cx="90" cy="50" rx="58" ry="34" fill="${fData.color.body}" />
+                        <circle cx="128" cy="40" r="7" fill="#ffffff" />
+                        <circle cx="130" cy="40" r="3.5" fill="#0f172a" />
+                        <path d="M 118 58 Q 128 65 138 56" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+                    </svg>
+                `;
+                aquarium.appendChild(fEl);
+                aqFishEls.push({ el: fEl, xPct: startX, yPct: startY, facingRight });
+            });
+
+            if (currentRoundCaughtFishes.length === 0) {
+                const emptyMsg = document.createElement('div');
+                emptyMsg.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.6rem;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,0.4);pointer-events:none;';
+                emptyMsg.textContent = 'Bu turda balık kaçtı, bir dahaki sefere! 🌊';
+                aquarium.appendChild(emptyMsg);
+            }
+
+            aquarium.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                unlockAudio();
+                const rect = aquarium.getBoundingClientRect();
+                const xPx = e.clientX - rect.left;
+                const yPx = e.clientY - rect.top;
+                const xPct = Math.max(8, Math.min(92, (xPx / rect.width) * 100));
+                const yPct = Math.max(12, Math.min(82, (yPx / rect.height) * 100));
+
+                for (let k = 0; k < 4; k++) {
+                    const food = document.createElement('div');
+                    food.className = 'aq-food';
+                    food.style.left = (xPx + (Math.random() - 0.5) * 32) + 'px';
+                    food.style.top = (yPx + (Math.random() - 0.5) * 20) + 'px';
+                    aquarium.appendChild(food);
+                    setTimeout(() => food.remove(), 1450);
+                }
+
+                playTone(420, 'sine', 0.08, 0.14);
+                setTimeout(() => playTone(620, 'sine', 0.1, 0.14), 70);
+
+                aqFishEls.forEach((af, i) => {
+                    const targetX = Math.max(10, Math.min(90, xPct + (Math.random() - 0.5) * 22));
+                    const targetY = Math.max(14, Math.min(78, yPct + (Math.random() - 0.5) * 18));
+                    const faceRight = targetX >= af.xPct;
+                    af.xPct = targetX;
+                    af.yPct = targetY;
+                    const svg = af.el.querySelector('svg');
+                    if (svg) svg.style.transform = faceRight ? 'scale(1,1)' : 'scale(-1,1)';
+                    af.el.style.left = targetX + '%';
+                    af.el.style.top = targetY + '%';
+                    af.el.style.transform = 'translate(-50%, -50%) scale(1.18)';
+                    setTimeout(() => {
+                        af.el.style.transform = 'translate(-50%, -50%) scale(1)';
+                    }, 350 + (i % 3) * 60);
+                });
+            });
+
+            const continueBtn = document.createElement('button');
+            continueBtn.className = 'next-btn';
+            continueBtn.innerHTML = `<svg viewBox="0 0 24 24" width="52" height="52" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>`;
+            continueBtn.addEventListener('click', () => {
+                unlockAudio();
+                if (completedGroupIdx < 3) {
+                    showFanusForNextGroup();
+                } else {
+                    showFinalResults();
+                }
+            });
+
+            transitionOverlay.appendChild(header);
+            transitionOverlay.appendChild(aquarium);
+            transitionOverlay.appendChild(continueBtn);
+            transitionOverlay.style.display = 'flex';
+        }
+
+        function showFinalResults() {
+            const fishCount = Math.min(12, Math.max(5, totalCaught));
+            const fishesHtml = Array.from({ length: fishCount }, (_, i) => {
+                const c = FISH_COLORS[i % FISH_COLORS.length];
+                return `
+                    <svg class="cute-fish" viewBox="0 0 160 100" width="84" height="54">
+                        <polygon points="35,50 5,20 5,80" fill="${c.fin}" />
+                        <ellipse cx="90" cy="50" rx="58" ry="34" fill="${c.body}" />
+                        <circle cx="128" cy="40" r="7" fill="#ffffff" />
+                        <circle cx="130" cy="40" r="3.5" fill="#0f172a" />
+                    </svg>
+                `;
+            }).join('');
+
+            transitionOverlay.innerHTML = `
+                <div class="hud-badge" style="font-size:2.4rem;padding:12px 28px;">
+                    <span>🪣</span><span>${totalCaught}</span>
+                </div>
+                <div class="celebration-fishes">${fishesHtml}</div>
+                <div class="clap-row">
+                    <span class="clap-emoji">👏</span>
+                    <span class="clap-emoji">👏</span>
+                    <span class="clap-emoji">👏</span>
+                    <span class="clap-emoji">👏</span>
+                    <span class="clap-emoji">👏</span>
+                </div>
+                <button class="restart-btn" id="restart-btn">
+                    <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"/>
+                        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                    </svg>
+                </button>
+            `;
+            transitionOverlay.style.display = 'flex';
+            document.getElementById('restart-btn').addEventListener('click', () => {
+                unlockAudio();
+                resetGame();
+            });
+        }
+
+        window.addEventListener('load', () => {
+            initOceanDecor();
+            resetGame();
+        });
+    </script>
+</body>
+</html>
