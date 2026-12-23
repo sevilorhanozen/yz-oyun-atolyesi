@@ -1,584 +1,698 @@
 <!doctype html>
 <html lang="tr">
- <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aç Ayıcık Kurabiye Dükkanı - Onluk ve Birlik</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&amp;display=swap" rel="stylesheet">
-  <style>
-        #tens-tray, #ones-tray { padding: 2vmin; padding-top: 9vmin; }
-        /* Yerleşim kuralları: Tailwind yüklenmese de tahta tam dolsun */
-        * { box-sizing: border-box; }
-        body { margin: 0; }
-        .w-full { width: 100%; }
-        .flex { display: flex; }
-        .flex-col { flex-direction: column; }
-        .flex-wrap { flex-wrap: wrap; }
-        .flex-1 { flex: 1 1 0%; }
-        .flex-shrink-0 { flex-shrink: 0; }
-        .min-h-0 { min-height: 0; }
-        .grid { display: grid; }
-        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .grid-cols-\[1fr_auto_1fr\] { grid-template-columns: 1fr auto 1fr; }
-        .items-center { align-items: center; }
-        .justify-center { justify-content: center; }
-        .justify-self-start { justify-self: start; }
-        .content-center { align-content: center; }
-        .relative { position: relative; }
-        .absolute { position: absolute; }
-        .fixed { position: fixed; }
-        .inset-0 { inset: 0; }
-        .left-1\/2 { left: 50%; }
-        .top-1\/2 { top: 50%; }
-        .-translate-x-1\/2 { transform: translateX(-50%); }
-        .hidden { display: none; }
-        .overflow-hidden { overflow: hidden; }
-        .overflow-auto { overflow: auto; }
-        .z-40 { z-index: 40; }
-        .z-50 { z-index: 50; }
-        .pointer-events-none { pointer-events: none; }
-        main { flex: 1 1 0%; min-height: 0; }
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Montserrat:wght@500;700;800;900&display=swap" rel="stylesheet">
+<title>Sayı Dedektifleri: Kayıp Yıldızların Peşinde</title>
+<style>
+:root{--ink:#1d2a57;--bg:#eef5ff;--muted:#56608a;--ok:#2fa866;--bad:#d9552a;--yellow:#f2b705}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Andika,Montserrat,"Trebuchet MS",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.app{max-width:1180px;margin:0 auto;padding:22px 20px 40px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:54px;height:54px}
+.brand h1{font-size:22px;margin:0;font-weight:800;line-height:1.2}
+.brand small{display:block;color:var(--muted);font-size:13px;font-weight:600}
+.btn{font:inherit;font-weight:800;border:0;border-radius:16px;padding:14px 24px;cursor:pointer;background:var(--ink);color:#fff;font-size:18px}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,.opt:focus-visible{outline:4px solid var(--yellow);outline-offset:3px}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
+.team{background:#fff;border-radius:20px;padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 0 rgba(29,42,87,.08);border:3px solid transparent;transition:transform .2s,border-color .2s}
+.team.active{border-color:var(--c);transform:translateY(-3px)}
+.team svg{width:52px;height:52px;flex:none}
+.team .tn{font-weight:800;font-size:15px;line-height:1.25}
+.team .ts{font-size:15px;font-weight:700;color:var(--muted);margin-top:2px}
+.team .ts b{color:var(--ink);font-size:22px;font-weight:900}
+.pop{animation:pop .8s ease}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.12);background:#fff7d6}100%{transform:scale(1)}}
+.panel{background:#fff;border-radius:28px;padding:26px;box-shadow:0 6px 0 rgba(29,42,87,.08)}
+.kicker{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.turn{display:flex;align-items:center;gap:16px;background:var(--c);color:var(--ci);border-radius:22px;padding:14px 20px;flex-wrap:wrap}
+.turn svg{width:72px;height:72px;flex:none;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.turn .kicker{color:var(--ci);opacity:.85}
+.turn .tt{font-size:26px;font-weight:900;line-height:1.2}
+.turn .qno{margin-left:auto;font-size:18px;font-weight:800;background:rgba(255,255,255,.22);padding:8px 14px;border-radius:12px}
+.numcard{text-align:center;padding:14px 0 6px}
+.num{font-size:160px;font-weight:900;line-height:1;letter-spacing:-.02em}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.part{background:#fff;border-radius:24px;padding:20px;box-shadow:0 0 0 3px #e1e8fb;transition:box-shadow .2s,opacity .2s}
+.part.active{box-shadow:0 0 0 4px var(--c)}
+.part.off{opacity:.55}
+.part h3{margin:0 0 14px;font-size:21px;font-weight:800;line-height:1.3}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.opt{font:inherit;font-size:40px;font-weight:800;background:#f1f5ff;color:var(--ink);border:3px solid #d3dcf8;border-radius:18px;padding:16px 0;cursor:pointer;transition:background .15s}
+.opt:hover:not(:disabled){background:#e2ebff}
+.opt:disabled{cursor:default}
+.opt.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad{background:#fde4da;border-color:var(--bad);color:#9a3412;text-decoration:line-through}
+.opt.dim{opacity:.45}
+.status{min-height:26px;margin-top:12px;font-weight:800;font-size:17px;color:var(--ok)}
+.status.none{color:var(--muted)}
+.msg{margin-top:18px;border-radius:18px;padding:16px 20px;font-size:19px;font-weight:700;background:#fff;text-align:center;box-shadow:0 4px 0 rgba(29,42,87,.06)}
+.msg.good{background:#dff5e8;color:#135c36}
+.msg.bad{background:#fde4da;color:#8a2e10}
+.msg.info{background:#fff;color:var(--ink)}
+.controls{display:flex;justify-content:space-between;gap:12px;margin-top:18px;flex-wrap:wrap}
+.controls .hint{align-self:center;color:var(--muted);font-weight:600;font-size:15px}
+.start{text-align:center;padding:44px 30px}
+.start h2{font-size:36px;margin:8px 0 16px;font-weight:900;line-height:1.2}
+.story{font-size:20px;line-height:1.7;max-width:780px;margin:0 auto 18px}
+.facts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0 28px}
+.facts span{background:#eef3ff;border-radius:14px;padding:10px 16px;font-weight:800;font-size:16px}
+.teacher{color:var(--muted);font-size:15px;font-weight:600;max-width:720px;margin:18px auto 0;line-height:1.6}
+.brk{text-align:center;padding:38px 26px;background:#fff7d6}
+.brk h2{font-size:34px;margin:6px 0 10px;font-weight:900}
+.move{font-size:64px;font-weight:900;line-height:1.15;margin:18px 0 12px;color:var(--ink)}
+.teamlist{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:760px;margin:20px auto 0;text-align:left}
+.teamlist div{background:#fff;border-radius:18px;padding:14px 18px;font-size:20px;font-weight:700;border-left:12px solid var(--c)}
+.teamlist b{display:block;font-size:22px;font-weight:900}
+.chest{width:260px;height:190px;margin:26px auto 10px;position:relative}
+.chest .body{position:absolute;left:0;right:0;bottom:0;height:130px;background:#b86a2e;border-radius:14px;box-shadow:inset 0 -10px 0 #8f4f1f}
+.chest .band{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:34px;height:130px;background:var(--yellow)}
+.chest .lid{position:absolute;left:0;right:0;top:0;height:70px;background:#d08540;border-radius:60px 60px 10px 10px;transform-origin:50% 100%;transition:transform 1s cubic-bezier(.3,1.4,.6,1)}
+.chest.open .lid{transform:rotateX(-140deg)}
+.chest .glow{position:absolute;left:20px;right:20px;top:-30px;height:90px;background:radial-gradient(circle,#fff6b0 0%,rgba(255,246,176,0) 70%);opacity:0;transition:opacity .8s}
+.chest.open .glow{opacity:1}
+.results{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.badge{background:#fff;border-radius:20px;padding:16px 18px;display:flex;gap:14px;align-items:center;border-top:8px solid var(--c);text-align:left}
+.badge svg{width:60px;height:60px;flex:none}
+.badge .bt{font-weight:900;font-size:19px;line-height:1.3}
+.badge .bs{font-weight:700;color:var(--muted);font-size:15px;margin-top:4px}
+.final{font-size:21px;font-weight:700;line-height:1.6;max-width:760px;margin:20px auto 0}
+.center{text-align:center}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#confetti i{position:absolute;top:-24px;width:10px;height:14px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.hidden{display:none}
+@media (max-width:820px){
+  .scores{grid-template-columns:1fr 1fr}
+  .num{font-size:110px}
+  .parts{grid-template-columns:1fr}
+  .results,.teamlist{grid-template-columns:1fr}
+  .scores{grid-template-columns:1fr}
+  .opt{font-size:34px}
+  .move{font-size:44px}
+}
 
-        html, body { height: 100%; }
-        main { flex: 1 1 0%; min-height: 0; }
-        footer { flex-shrink: 0; }
-        header { flex-shrink: 0; }
-        body {
-            font-family: 'Fredoka', sans-serif;
-            background: linear-gradient(135deg, #fef3c7 0%, #e0f2fe 50%, #fce7f3 100%);
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            padding: 1.5vmin 2vmin;
-            gap: 1.5vmin;
-        }
+body.is-start{background:#1d2a57}
+body.is-start .app{max-width:none;padding:0}
+.start-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4vh;padding:6vh 4vw;box-sizing:border-box;text-align:center}
+.start-mascots{display:flex;gap:2.5vw;justify-content:center;align-items:flex-end}
+.start-mascots svg{width:clamp(70px,9vw,140px);height:auto;animation:bob 1.6s ease-in-out infinite}
+.start-mascots svg:nth-child(2){animation-delay:.25s}
+.start-mascots svg:nth-child(3){animation-delay:.5s}
+.hero{margin:0;font-weight:900;line-height:.98;font-size:7vw;letter-spacing:-.01em;width:100%}
+.hero .l{display:block;white-space:nowrap}
+.hero .c1{color:#ffd23f}
+.hero .c2{color:#6fa8ff}
+.hero .c3{color:#ff6b6b}
+.hero .c4{color:#47d18a}
+.hero .c5{color:#ffffff}
+.start-btn{font:inherit;font-weight:900;border:0;border-radius:22px;padding:22px 52px;cursor:pointer;background:#ffd23f;color:#1d2a57;font-size:clamp(20px,2.4vw,32px);box-shadow:0 8px 0 #c99a00}
+.start-btn:focus-visible{outline:4px solid #fff;outline-offset:4px}
+.start-btn:active{transform:translateY(4px);box-shadow:0 4px 0 #c99a00}
+@media (max-width:820px){
+  .hero{font-size:7.4vw}
+  .start-mascots{gap:4vw}
+}
 
-        /* Üst bar */
-        .bear-card {
-            display: flex; align-items: center; gap: 1.2vmin;
-            background: rgba(255,255,255,0.92);
-            border: 0.5vmin solid #fcd34d;
-            border-radius: 3vmin;
-            padding: 1vmin 2vmin;
-            box-shadow: 0 0.5vmin 1.5vmin rgba(0,0,0,0.06);
-        }
-        .bear-face { font-size: 7vmin; line-height: 1; display: inline-block; }
-        .bear-title { font-weight: 700; font-size: 3vmin; color: #334155; }
-        .target-box {
-            display: flex; align-items: center; gap: 1.5vmin;
-            background: #fff;
-            border: 0.8vmin solid #fbbf24;
-            border-radius: 4vmin;
-            padding: 1vmin 3.5vmin;
-            box-shadow: 0 1vmin 2.5vmin rgba(0,0,0,0.1);
-        }
-        .target-label { font-weight: 700; font-size: 3.6vmin; color: #475569; letter-spacing: 0.1vmin; text-transform: uppercase; }
-        .target-number { font-weight: 700; font-size: 11vmin; line-height: 1; color: #d97706; }
-        .target-cookie { font-size: 6vmin; line-height: 1; }
-        .icon-btn {
-            font-size: 3.6vmin; background: #fffbeb; color: #d97706;
-            border-radius: 2vmin; padding: 1vmin 1.4vmin; line-height: 1;
-            cursor: pointer;
-        }
-        .icon-btn:hover { background: #fef3c7; }
+.timer-pill{font-weight:900;font-size:18px;background:#fff;color:var(--ink);padding:8px 14px;border-radius:12px;min-width:84px;text-align:center}
+.timer-pill.urgent{background:#d9552a;color:#fff}
+.strip{height:14px;border-radius:10px;background:#e6ecfb;margin-top:14px;overflow:hidden}
+.strip>div{height:100%;transition:width 1s linear}
 
-        .btn-3d { transition: transform 0.1s ease, box-shadow 0.1s ease; cursor: pointer; }
-        .btn-3d:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.2) !important; }
-        .big-btn {
-            font-size: 3.4vmin; font-weight: 700; line-height: 1;
-            border-width: 0.5vmin; border-style: solid; border-radius: 3vmin;
-            padding: 2vmin 3vmin; white-space: nowrap;
-        }
+#stars{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:60}
+#stars .star{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;opacity:0;animation:starburst 1.5s cubic-bezier(.2,.9,.3,1.05) forwards,starfade .8s ease 4.2s forwards}
+#stars .star svg{width:100%;height:100%;display:block;filter:none}
+@keyframes starburst{
+  0%{transform:translate(0,0) scale(.2) rotate(0deg);opacity:1}
+  100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--r));opacity:1}
+}
+@keyframes starfade{to{opacity:0}}
+.quiet{display:flex;align-items:baseline;justify-content:center;gap:10px;margin-top:22px;font-weight:800;color:var(--muted)}
+.quiet b{font-size:56px;color:var(--ink);font-weight:900;min-width:1.6ch}
 
-        /* Onluk kavanoz (10 kurabiye) */
-        .ten-rod {
-            width: 16vmin;
-            height: 24vmin;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            border-radius: 4vmin 4vmin 4.5vmin 4.5vmin;
-            border: 0.7vmin solid #0284c7;
-            background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
-            box-shadow: 0 1vmin 0 #0369a1, inset 0 0 2vmin rgba(255,255,255,0.8);
-            cursor: pointer;
-            transition: transform 0.12s ease;
-            position: relative;
-            padding: 1.4vmin 1vmin 1.2vmin 1vmin;
-            margin-top: 3vmin;
-            flex-shrink: 0;
-        }
-        .ten-rod::before {
-            content: '';
-            position: absolute;
-            top: -2.2vmin;
-            width: 11vmin;
-            height: 2.2vmin;
-            background: #f59e0b;
-            border: 0.6vmin solid #b45309;
-            border-radius: 1.2vmin;
-        }
-        .jar-cookies { padding-bottom: 1.2vmin;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            grid-template-rows: repeat(5, 1fr);
-            gap: 0.2vmin 0.6vmin;
-            justify-items: center;
-            align-items: center;
-            width: 100%;
-            flex: 1;
-            min-height: 0;
-            overflow: hidden;
-            padding-top: 0.6vmin;
-        }
-        .jar-cookie { font-size: 1.1em; line-height: 1; }
-        .ten-badge {
-            font-size: 1.1em; font-weight: 700; line-height: 1;
-            background: #0284c7; color: #fff;
-            padding: 0.6vmin 1.6vmin; border-radius: 9999px;
-            box-shadow: 0 0.3vmin 0.6vmin rgba(0,0,0,0.15);
-        }
-        .ten-rod:hover { transform: scale(1.06); }
-        .ten-rod:active { transform: scale(0.92); }
+.btn.icon{padding:12px 18px;display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.btn.icon svg{width:32px;height:32px}
+html,body{min-height:100%}
+body.is-start,body{min-height:100vh}
+.icon-row{display:flex;gap:10px}
+.arrow{display:flex;justify-content:center;color:var(--c);margin-bottom:12px}
+.arrow svg{width:36px;height:36px}
+.mark{display:flex;justify-content:center;color:var(--ok);margin-top:12px}
+.mark svg{width:40px;height:40px}
+.part.active .arrow{color:var(--c)}
+.team{justify-content:center}
+.team .ts b{font-size:26px}
 
-        /* Birlik kurabiye */
-        .one-cube {
-            width: 12.5vmin;
-            height: 12.5vmin;
-            border-radius: 9999px;
-            background: linear-gradient(145deg, #fde68a, #f59e0b);
-            border: 0.5vmin solid #b45309;
-            box-shadow: 0 0.9vmin 0 #b45309;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 8vmin;
-            line-height: 1;
-            flex-shrink: 0;
-            transition: transform 0.12s ease;
-        }
-        .one-cube:hover { transform: scale(1.1); }
-        .one-cube:active { transform: scale(0.9); }
+.move.pop{animation:popIn .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes popIn{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.start-mascots.once svg{animation:hopOnce .7s cubic-bezier(.3,1.4,.5,1) both;animation-iteration-count:1}
+.start-mascots.once svg:nth-child(2){animation-delay:.12s}
+.start-mascots.once svg:nth-child(3){animation-delay:.24s}
+@keyframes hopOnce{0%{transform:translateY(0)}40%{transform:translateY(-28px)}100%{transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<div id="confetti"></div>
+<div id="stars"></div>
 
-        /* Sepet etiketleri ve sayaçları */
-        .tray-label {
-            position: absolute;
-            top: 1.2vmin; left: 1.2vmin;
-            font-size: 4.8vmin; font-weight: 700; line-height: 1;
-            color: #fff; padding: 1vmin 2.4vmin; border-radius: 2.4vmin;
-            box-shadow: 0 0.5vmin 1vmin rgba(0,0,0,0.15);
-            z-index: 2;
-        }
-        .tray-count {
-            position: absolute;
-            top: 1.2vmin; right: 1.2vmin;
-            font-size: 4.8vmin; font-weight: 700; line-height: 1;
-            color: #fff; padding: 1vmin 2.4vmin; border-radius: 2.4vmin;
-            min-width: 6vmin; text-align: center;
-            box-shadow: 0 0.5vmin 1vmin rgba(0,0,0,0.15);
-            z-index: 2;
-        }
+<script>
+const TEAMS = [
+  {name:'Kırmızı Dedektifler', short:'Kırmızı', color:'#e04848', ink:'#ffffff'},
+  {name:'Mavi Dedektifler',    short:'Mavi',    color:'#3b7de0', ink:'#ffffff'},
+  {name:'Yeşil Dedektifler',   short:'Yeşil',   color:'#2fa866', ink:'#ffffff'}
+];
+let QUESTIONS = [];
+const MOVES = [
+  'Yerinde üç kez zıpla!', 'Dans et!', 'Süper kahraman pozu ver!', 'İki kez alkış yap!',
+  'Bir kelebek gibi ellerini çırp!', 'Komik bir yüz ifadesi yap!', 'Kedi gibi ol!', 'Heykel ol!',
+  'Kendi etrafında dön!', 'Kurbağa gibi zıpla!', 'Ördek gibi vakla!', 'Çiçek ol!'
+];
+const PRAISE = ['Harika, doğru cevap!','Aferin küçük dedektifler!','Muhteşem takım çalışması!'];
+const ENCOURAGE = ['Biraz daha düşünelim!','Sayıların komşularını tekrar inceleyelim.','Bir kez daha deneyebilirsin!'];
+const PARTS = [
+  {q:'Bir önceki sayı hangisi?', correct:n=>n-1},
+  {q:'Bir sonraki sayı hangisi?', correct:n=>n+1}
+];
 
-        /* Animasyonlar */
-        @keyframes popIn {
-            0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
-            70% { transform: scale(1.12) rotate(4deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0deg); opacity: 1; }
-        }
-        .pop-in { animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+const TIME_LIMIT = 20;
+let timerId = null;
 
-        @keyframes pulseGlow {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.06); }
-        }
-        .bundle-glow { animation: pulseGlow 1.1s infinite ease-in-out; }
+const ico = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICON_SOUND = ico('<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a8.5 8.5 0 0 1 0 12"/>');
+const ICON_MUTE  = ico('<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9l5 6M21 9l-5 6"/>');
+const ICON_REPLAY = ico('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>');
+const ICON_EYE = ico('<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>');
+const ICON_NEXT = ico('<path d="M5 12h13M13 6l6 6-6 6"/>');
+const ICON_LEFT = ico('<path d="M19 12H6M11 6l-6 6 6 6"/>');
+const ICON_RIGHT = ico('<path d="M5 12h13M13 6l6 6-6 6"/>');
+const ICON_FULL = ico('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>');
+const ICON_EXIT = ico('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>');
+function isFull(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function enterFullscreen(){
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (req) { try { const r = req.call(el); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+}
+function exitFullscreen(){
+  const ex = document.exitFullscreen || document.webkitExitFullscreen;
+  if (ex && isFull()) { try { const r = ex.call(document); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
+}
+function toggleFullscreen(){ isFull() ? exitFullscreen() : enterFullscreen(); }
+document.addEventListener('fullscreenchange', () => render());
+document.addEventListener('webkitfullscreenchange', () => render());
+const ICON_CHECK = ico('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
 
-        @keyframes confettiFall {
-            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
-        }
-        .confetti-piece {
-            position: fixed; top: -20px; width: 1.2vmin; height: 1.2vmin;
-            border-radius: 0.3vmin; z-index: 60; pointer-events: none;
-            animation: confettiFall linear forwards;
-        }
+let S;
 
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-6px); }
-            40%, 80% { transform: translateX(6px); }
-        }
-        .shake { animation: shake 0.35s ease; }
-    </style>
- </head>
- <body>
-  <!-- ÜST BAR: Ayıcık, hedef sayı -->
-  <header class="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 flex-shrink-0">
-   <div class="justify-self-start bear-card">
-    <span id="bear-emoji" class="bear-face transition-transform duration-300">🐻</span> <span class="bear-title">Kurabiye Dükkanı</span>
-   </div>
-   <div class="target-box">
-    <span class="target-label">İSTEK:</span> <span id="target-number" class="target-number">14</span> <span class="target-cookie">🍪</span> <button onclick="generateTargetNumber()" title="Yeni Sipariş" class="icon-btn">🔄</button>
-   </div>
-   <div></div>
-  </header>
-  <!-- Doğru sayıda ekrana gelen ayı -->
-  <div id="eat-bear" class="fixed left-1/2 top-1/2 z-50 hidden flex-col items-center justify-center bg-white border-[0.8vmin] border-emerald-400 rounded-[5vmin] shadow-2xl px-[4vmin] py-[2vmin]" style="transform: translate(-50%, -50%); width: 34vmin;">
-   <svg id="eat-bear-face" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="width: 26vmin; height: auto; display: block;">
-    <ellipse cx="44" cy="172" rx="17" ry="32" fill="#8B5A2B" transform="rotate(18 44 172)" /> <ellipse cx="156" cy="172" rx="17" ry="32" fill="#8B5A2B" transform="rotate(-18 156 172)" /> <ellipse cx="100" cy="178" rx="62" ry="56" fill="#8B5A2B" /> <ellipse cx="100" cy="186" rx="36" ry="36" fill="#D9B38C" /> <ellipse cx="72" cy="226" rx="24" ry="13" fill="#6B4520" /> <ellipse cx="128" cy="226" rx="24" ry="13" fill="#6B4520" /> <circle cx="50" cy="50" r="22" fill="#8B5A2B" /> <circle cx="150" cy="50" r="22" fill="#8B5A2B" /> <circle cx="50" cy="52" r="11" fill="#D9B38C" /> <circle cx="150" cy="52" r="11" fill="#D9B38C" /> <circle cx="100" cy="100" r="62" fill="#8B5A2B" /> <ellipse cx="100" cy="124" rx="30" ry="23" fill="#D9B38C" /> <ellipse cx="66" cy="110" rx="9" ry="6" fill="#E8868A" opacity="0.6" /> <ellipse cx="134" cy="110" rx="9" ry="6" fill="#E8868A" opacity="0.6" /> <circle cx="78" cy="90" r="7.5" fill="#2A1A0E" /> <circle cx="122" cy="90" r="7.5" fill="#2A1A0E" /> <circle cx="80.5" cy="87.5" r="2.5" fill="#FFFFFF" /> <circle cx="124.5" cy="87.5" r="2.5" fill="#FFFFFF" /> <ellipse cx="100" cy="114" rx="11" ry="8" fill="#3B2314" /> <ellipse id="bear-mouth" cx="100" cy="138" rx="13" ry="9" fill="#5A2A1A" style="transform-box: fill-box; transform-origin: center;" />
-   </svg>
-   <span class="font-bold text-emerald-700 whitespace-nowrap" style="font-size: 4.4vmin;">Ham hum! Nefis!</span>
-  </div>
-  <!-- GERİ BİLDİRİM: ekranın ortasında büyük kart -->
-  <div id="feedback-box" class="fixed inset-0 z-40 hidden items-center justify-center pointer-events-none p-4">
-   <div id="feedback-card" class="bg-white border-8 border-amber-400 text-slate-800 rounded-[2.5rem] shadow-2xl px-8 py-6 sm:px-12 sm:py-10 flex flex-col items-center gap-3 text-center max-w-[90vw]">
-    <span id="feedback-emoji" class="text-7xl sm:text-9xl leading-none">🐻</span> <span id="feedback-text" class="font-bold text-3xl sm:text-5xl text-slate-800 leading-tight">Biraz daha isterim!</span>
-   </div>
-  </div>
-  <!-- ANA OYUN ALANI -->
-  <main class="w-full flex-1 min-h-0 grid grid-cols-2 gap-[2vmin]">
-   <!-- ONLUK KAVANOZ SEPETİ (SOL - MAVİ) -->
-   <section class="relative bg-white/85 rounded-[3vmin] border-[0.6vmin] border-sky-300 shadow-lg min-h-0 overflow-hidden">
-    <span class="tray-label bg-sky-500">ONLUK</span> <span class="tray-count bg-sky-500" id="tens-count">0</span>
-    <div id="tens-tray" class="absolute inset-0 p-[2vmin] pt-[9vmin] flex flex-wrap items-center justify-center content-center gap-[2.5vmin] overflow-auto"></div>
-   </section>
-   <!-- BİRLİK KURABİYE SEPETİ (SAĞ - SARI) -->
-   <section class="relative bg-white/85 rounded-[3vmin] border-[0.6vmin] border-amber-300 shadow-lg min-h-0 overflow-hidden">
-    <span class="tray-label bg-amber-500 text-white">BİRLİK</span> <span class="tray-count bg-amber-500" id="ones-count">0</span>
-    <div id="ones-tray" class="absolute inset-0 p-[2vmin] pt-[9vmin] flex flex-wrap items-center justify-center content-center gap-[2vmin] overflow-auto"></div>
-   </section>
-  </main>
-  <!-- 10 Birlik = 1 Onluk Birleştirme Butonu -->
-  <div id="bundle-alert" class="w-full text-center hidden flex-shrink-0">
-   <button onclick="bundleOnesToTen()" class="bundle-glow bg-gradient-to-r from-amber-400 to-sky-500 text-white border-[0.6vmin] border-white rounded-full shadow-2xl font-bold inline-flex items-center gap-2 cursor-pointer whitespace-nowrap" style="font-size: 3.4vmin; padding: 1.6vmin 3.4vmin;"> <span>🏺 10 Kurabiye = 1 Kavanoz Yap!</span> </button>
-  </div>
-  <!-- ALT KONTROL BUTONLARI -->
-  <footer class="w-full flex flex-wrap items-center justify-center gap-[2vmin] flex-shrink-0">
-   <button onclick="addTen()" class="btn-3d big-btn bg-sky-500 hover:bg-sky-400 text-white border-sky-700 shadow-[0_0.9vmin_0_#0369a1]"> +1 ONLUK (10) </button> <button onclick="addOne()" class="btn-3d big-btn bg-amber-400 hover:bg-amber-300 text-amber-950 border-amber-600 shadow-[0_0.9vmin_0_#b45309]"> +1 BİRLİK (1) </button> <button onclick="clearTray()" title="Hepsini Sil" class="btn-3d big-btn bg-rose-100 hover:bg-rose-200 text-rose-600 border-rose-300 shadow-[0_0.9vmin_0_#fda4af]"> 🗑️ </button> <button onclick="checkAnswer()" class="btn-3d big-btn bg-emerald-500 hover:bg-emerald-400 text-white border-emerald-700 shadow-[0_0.9vmin_0_#047857]"> 🐻 AYICIĞA VER! </button>
-  </footer>
-  <script>
-        // --- OYUN DURUMU ---
-        let targetNumber = 14;
-        let tensCount = 0;
-        let onesCount = 0;
-        let feedbackTimeout = null;
-        let busy = false; // ayı yerken tahtaya dokunma
+const audio = {ctx:null, on:true, timer:null, step:0, noise:null, mode:'main'};
+const FANFARE_CHORDS = [[261.6,329.6,392,523.3],[196,246.9,293.7,392],[220,261.6,329.6,440],[174.6,220,261.6,349.2]];
+// A minor, driving and urgent: eighth-note melody, a pumping bass, hi-hats and a kick
+const MELODY = [440,523,659,523, 587,523,494,523, 440,0,392,440, 523,659,784,659];
+const BASS   = [110,110,165,110, 98,98,147,98, 87,87,130,87, 82,82,123,82];
+function voice(freq, t, dur, vol, type, cutoff){
+  const c = audio.ctx;
+  const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+  o.type = type; o.frequency.value = freq;
+  f.type = 'lowpass'; f.frequency.value = cutoff;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.008);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(f); f.connect(g); g.connect(c.destination);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function kick(t){
+  const c = audio.ctx;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine';
+  o.frequency.setValueAtTime(140, t);
+  o.frequency.exponentialRampToValueAtTime(42, t + 0.16);
+  g.gain.setValueAtTime(0.5, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+  o.connect(g); g.connect(c.destination);
+  o.start(t); o.stop(t + 0.22);
+}
+function hat(t, vol){
+  const c = audio.ctx;
+  if (!audio.noise){
+    const len = Math.floor(c.sampleRate * 0.05);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    audio.noise = buf;
+  }
+  const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+  src.buffer = audio.noise;
+  f.type = 'highpass'; f.frequency.value = 7000;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.04);
+  src.connect(f); f.connect(g); g.connect(c.destination);
+  src.start(t);
+}
+function fanfare(t, s){
+  const chord = FANFARE_CHORDS[Math.floor(s / 16) % FANFARE_CHORDS.length];
+  const i = s % 16;
+  if (i % 4 === 0){
+    chord.forEach(f => voice(f, t, 0.6, 0.03, 'sawtooth', 1500));
+    voice(chord[0] / 2, t, 0.4, 0.1, 'sine', 400);
+    kick(t);
+  }
+  const note = chord[s % 4] * (i < 8 ? 2 : 1);
+  voice(note, t, 0.16, 0.08, 'triangle', 3000);
+  hat(t, i % 2 === 0 ? 0.03 : 0.07);
+}
 
-        // --- BASİT SES EFEKTLERİ (Web Audio API) ---
-        let audioCtx = null;
-        function ensureAudio() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) audioCtx = new AudioContext();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-        }
+function beat(){
+  const t = audio.ctx.currentTime + 0.02;
+  const s = audio.step;
+  if (audio.mode === 'fanfare'){ fanfare(t, s); audio.step++; return; }
+  const i = s % 16;
+  const m = MELODY[i];
+  if (m) voice(m, t, 0.2, 0.07, 'triangle', 2400);
+  voice(BASS[i], t, 0.16, 0.08, 'sawtooth', 500);
+  if (i % 4 === 0) kick(t);
+  hat(t, i % 2 === 0 ? 0.03 : 0.06);
+  audio.step++;
+}
+function musicOn(){
+  if (!audio.ctx) audio.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  audio.ctx.resume();
+  if (audio.timer) return;
+  beat();
+  audio.timer = setInterval(beat, audio.mode === 'fanfare' ? 150 : 190);
+}
+function setMusic(mode){
+  audio.mode = mode;
+  if (audio.timer){
+    clearInterval(audio.timer);
+    audio.timer = setInterval(beat, mode === 'fanfare' ? 150 : 190);
+  }
+}
+function musicOff(){
+  clearInterval(audio.timer);
+  audio.timer = null;
+}
+function toggleMusic(){
+  audio.on = !audio.on;
+  if (audio.on) musicOn(); else musicOff();
+  render();
+}
 
-        function playTone(freq, type = 'sine', duration = 0.12, volume = 0.15) {
-            try {
-                ensureAudio();
-                if (!audioCtx) return;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (e) {}
-        }
+function newGame(){
+  S = {screen:'start', qi:0, part:0, wrongs:[0,0], done:[false,false], exhausted:[false,false],
+       scores:TEAMS.map(()=>0), opts:[[],[]], msg:'', msgType:'info', breakIdx:0, chestOpen:false, lastPop:-1};
+}
 
-        function playSuccessSound() {
-            playTone(523.25, 'triangle', 0.15, 0.2);
-            setTimeout(() => playTone(659.25, 'triangle', 0.15, 0.2), 120);
-            setTimeout(() => playTone(783.99, 'triangle', 0.25, 0.2), 240);
-            setTimeout(() => playTone(1046.50, 'triangle', 0.35, 0.2), 360);
-        }
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
 
-        function playCrunch() {
-            playTone(180, 'square', 0.08, 0.06);
-        }
+// Thirty questions: key numbers plus random ones, easiest first
+const KEY_NUMBERS = [1, 6, 10, 20, 37, 50, 75, 89, 90, 99];
+function makeQuestions(){
+  const pool = [];
+  for (let v = 2; v <= 98; v++) if (!KEY_NUMBERS.includes(v)) pool.push(v);
+  const extra = shuffle(pool).slice(0, 30 - KEY_NUMBERS.length);
+  return [...KEY_NUMBERS, ...extra].sort((a, b) => a - b);
+}
 
-        function playGentleError() {
-            playTone(260, 'sine', 0.18, 0.15);
-            setTimeout(() => playTone(220, 'sine', 0.22, 0.15), 140);
-        }
+function restartGame(){
+  QUESTIONS = makeQuestions();
+  newGame();
+  setMusic('main');
+  if (audio.on) musicOn();
+  if (!timerId) timerId = setInterval(tick, 1000);
+  S.screen = 'game';
+  S.qi = 0;
+  startQuestion();
+  render();
+}
 
-        // --- OYUN FONKSİYONLARI ---
-        function generateTargetNumber() {
-            // 11 ile 99 arası, onluk ve birlik içeren sayılar
-            let newNum;
-            do {
-                newNum = Math.floor(Math.random() * 89) + 11;
-            } while (newNum === targetNumber || newNum % 10 === 0);
-            targetNumber = newNum;
-            document.getElementById('target-number').textContent = targetNumber;
-            clearTray(true);
-            playTone(440, 'sine', 0.08, 0.1);
-        }
+// Three choices per part: the correct number plus two neighbours or near numbers, all 0 to 100
+function makeOpts(n, part){
+  const correct = PARTS[part].correct(n);
+  const pool = [n-2, n-1, n+1, n+2, n-10, n+10]
+    .filter(v => v >= 0 && v <= 100 && v !== correct);
+  const uniq = [...new Set(pool)];
+  const picks = [];
+  while(picks.length < 2 && uniq.length){
+    picks.push(uniq.splice(Math.floor(Math.random()*uniq.length), 1)[0]);
+  }
+  return shuffle([correct, ...picks]).map(v => ({v, dis:false}));
+}
 
-        function addTen() {
-            if (busy) return;
-            if (tensCount >= 9) {
-                showFeedback("Çok fazla kavanoz oldu!", "🐻");
-                return;
-            }
-            playTone(340, 'triangle', 0.1, 0.15);
-            tensCount++;
+function startQuestion(){
+  S.leadTeam = S.qi % TEAMS.length;
+  const n = QUESTIONS[S.qi];
+  S.opts = [makeOpts(n,0), makeOpts(n,1)];
+  S.wrongs = [0,0];
+  S.done = [false,false];
+  S.exhausted = [false,false];
+  S.part = 0;
+  S.lastPop = -1;
+  S.timeLeft = TIME_LIMIT;
+  S.msg = 'Takım konuşsun, tahtaya gelen öğrenci cevabı seçsin.';
+  S.msgType = 'info';
+}
 
-            const rod = document.createElement('div');
-            rod.className = 'ten-rod pop-in';
-            rod.title = 'Silmek için dokun';
-            rod.innerHTML = `
-                <div class="jar-cookies">
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                </div>
-            `;
-            rod.onclick = () => {
-                if (busy) return;
-                playTone(260, 'sine', 0.08, 0.1);
-                rod.remove();
-                tensCount--;
-                updateCounters();
-            };
+// The team answering a part: the first team gets two tries, then the turn passes on
+function curTeam(){
+  const w = S.wrongs[S.part];
+  return (S.leadTeam + Math.floor(w / 2)) % TEAMS.length;
+}
 
-            document.getElementById('tens-tray').appendChild(rod);
-            updateCounters();
-        }
+function onMiss(p, prefix){
+  const team = curTeam();
+  S.wrongs[p]++;
+  if (S.wrongs[p] >= 2 * TEAMS.length){
+    S.exhausted[p] = true;
+    S.done[p] = true;
+    S.msg = prefix + 'Doğru cevap ' + PARTS[p].correct(QUESTIONS[S.qi]) + ' idi. Bu sefer yıldız yok, hadi devam edelim!';
+    S.msgType = 'info';
+  } else if (S.wrongs[p] % 2 === 1){
+    S.msg = prefix + ENCOURAGE[Math.floor(Math.random()*ENCOURAGE.length)] + ' ' + TEAMS[team].short + ' takımı bir kez daha denesin.';
+    S.msgType = 'bad';
+  } else {
+    S.msg = prefix + 'Sıra ' + TEAMS[curTeam()].name + ' takımında!';
+    S.msgType = 'bad';
+  }
+  S.part = S.done[0] ? 1 : 0;
+  S.timeLeft = TIME_LIMIT;
+}
 
-        function addOne() {
-            if (busy) return;
-            if (onesCount >= 20) {
-                showFeedback("Kurabiyeleri kavanoza koyalım!", "🏺");
-                return;
-            }
-            playTone(580, 'sine', 0.09, 0.15);
-            onesCount++;
+function pick(i){
+  const p = S.part;
+  if (S.screen !== 'game' || S.done[p]) return;
+  const o = S.opts[p][i];
+  if (!o || o.dis) return;
+  const correct = PARTS[p].correct(QUESTIONS[S.qi]);
+  S.lastPop = -1;
 
-            const cube = document.createElement('div');
-            cube.className = 'one-cube pop-in';
-            cube.title = 'Silmek için dokun';
-            cube.textContent = '🍪';
-            cube.onclick = () => {
-                if (busy) return;
-                playTone(260, 'sine', 0.08, 0.1);
-                cube.remove();
-                onesCount--;
-                updateCounters();
-            };
+  if (o.v === correct){
+    const team = curTeam();
+    S.done[p] = true;
+    S.scores[team]++;
+    S.lastPop = team;
+    S.msg = PRAISE[Math.floor(Math.random()*PRAISE.length)] + ' ' + TEAMS[team].name + ' bir yıldız kazandı!';
+    S.msgType = 'good';
+    S.part = S.done[0] ? 1 : 0;
+    S.timeLeft = TIME_LIMIT;
+  } else {
+    o.dis = true;
+    onMiss(p, '');
+  }
+  render();
+}
 
-            document.getElementById('ones-tray').appendChild(cube);
-            updateCounters();
-        }
+function updateTimer(){
+  const pill = document.getElementById('timer');
+  if (!pill) return;
+  pill.textContent = S.timeLeft;
+  pill.classList.toggle('urgent', S.timeLeft <= 5);
+  const fill = document.getElementById('tfill');
+  if (fill) fill.style.width = (S.timeLeft / TIME_LIMIT * 100) + '%';
+}
 
-        function bundleOnesToTen() {
-            if (busy || onesCount < 10) return;
-            const onesTray = document.getElementById('ones-tray');
-            for (let i = 0; i < 10; i++) {
-                if (onesTray.lastElementChild) onesTray.lastElementChild.remove();
-            }
-            onesCount -= 10;
-            addTen();
-            showFeedback("10 Kurabiye = 1 Kavanoz!", "✨");
-            playSuccessSound();
-            updateCounters();
-        }
+function tick(){
+  if (S.screen !== 'game' || (S.done[0] && S.done[1])) return;
+  S.timeLeft--;
+  if (S.timeLeft <= 0){
+    onMiss(S.part, 'Süre doldu! ');
+    render();
+    return;
+  }
+  updateTimer();
+}
 
-        function clearTray(silent = false) {
-            if (busy && !silent) return;
-            if (!silent) playTone(220, 'sine', 0.1, 0.12);
-            document.getElementById('tens-tray').innerHTML = '';
-            document.getElementById('ones-tray').innerHTML = '';
-            tensCount = 0;
-            onesCount = 0;
-            updateCounters();
-        }
+// Teacher reveals both answers; no stars are given
+function reveal(){
+  if (S.screen !== 'game') return;
+  S.done = [true,true];
+  S.exhausted = [true,true];
+  S.part = 1;
+  S.lastPop = -1;
+  S.msg = 'Cevaplar gösterildi. Yıldız verilmedi, sıradaki soruya geçebilirsiniz.';
+  S.msgType = 'info';
+  render();
+}
 
+function nextQ(){
+  if (S.screen !== 'game' || !(S.done[0] && S.done[1])) return;
+  if (S.qi % 3 === 2){ S.breakIdx = (S.qi + 1) / 3 - 1; S.screen = 'break'; render(); return; }
+  S.qi++;
+  startQuestion();
+  render();
+}
 
-        function rows0(best, n) { return Math.ceil(n / best.cols); }
+function afterBreak(){
+  if (S.qi === QUESTIONS.length - 1){ S.screen = 'chest'; S.chestOpen = false; render(); return; }
+  S.qi++;
+  S.screen = 'game';
+  startQuestion();
+  render();
+}
 
-        // Kavanozlar ve kurabiyeler her zaman aynı boyutta; sadece ekran boyutuna göre ölçeklenir
-        function fitTray(trayId, kind) {
-            const tray = document.getElementById(trayId);
-            const m = Math.min(window.innerWidth, window.innerHeight);
-            const w = kind === 'jar' ? m * 0.15 : m * 0.105;
-            const h = kind === 'jar' ? w * 1.5 : w;
-            tray.style.gap = (m * 0.02) + 'px';
-            [...tray.children].forEach(el => {
-                el.style.width = w + 'px';
-                el.style.height = h + 'px';
-                if (kind === 'jar') {
-                    el.style.fontSize = (w * 0.18) + 'px';
-                    el.style.marginTop = (w * 0.14) + 'px';
-                } else {
-                    el.style.fontSize = (w * 0.64) + 'px';
-                }
-            });
-        }
+const STAR_SVG = `<svg viewBox="0 0 100 100" aria-hidden="true">
+  <polygon points="50,3 62,35 97,36 69,57 79,91 50,71 21,91 31,57 3,36 38,35" fill="#1d2a57" stroke="#1d2a57" stroke-width="14" stroke-linejoin="round"/>
+  <polygon points="50,3 62,35 97,36 69,57 79,91 50,71 21,91 31,57 3,36 38,35" fill="#ffd23f" stroke="#ffffff" stroke-width="7" stroke-linejoin="round"/>
+  <polygon points="50,20 56,38 70,39 59,47 63,62 50,53" fill="#fff3b8" opacity=".85"/>
+</svg>`;
 
-        function updateCounters() {
-            fitTray('tens-tray', 'jar');
-            fitTray('ones-tray', 'cube');
-            document.getElementById('tens-count').textContent = tensCount;
-            document.getElementById('ones-count').textContent = onesCount;
+function burstStars(cx, cy, count){
+  const layer = document.getElementById('stars');
+  const colors = ['#ffd23f','#ffd23f','#ffd23f','#6fa8ff','#ff6b6b','#47d18a'];
+  for (let k = 0; k < count; k++){
+    const el = document.createElement('div');
+    el.className = 'star';
+    const angle = (Math.random() * Math.PI) + Math.PI;           // upwards half circle
+    const dist = 160 + Math.random() * Math.min(window.innerHeight, 700) * 0.55;
+    el.style.left = cx + 'px';
+    el.style.top = cy + 'px';
+    el.style.setProperty('--dx', (Math.cos(angle) * dist * 1.2).toFixed(0) + 'px');
+    el.style.setProperty('--dy', (Math.sin(angle) * dist).toFixed(0) + 'px');
+    el.style.setProperty('--r', (Math.random() * 540 - 270).toFixed(0) + 'deg');
+    el.style.animationDelay = (k * 0.03) + 's, ' + (4.2) + 's';
+    const holder = document.createElement('div');
+    holder.innerHTML = STAR_SVG;
+    const svg = holder.firstElementChild;
+    svg.querySelectorAll('polygon')[1].setAttribute('fill', colors[k % colors.length]);
+    el.appendChild(svg);
+    layer.appendChild(el);
+  }
+}
 
-            const bundleAlert = document.getElementById('bundle-alert');
-            if (onesCount >= 10) bundleAlert.classList.remove('hidden');
-            else bundleAlert.classList.add('hidden');
-            fitTray('tens-tray', 'jar');
-            fitTray('ones-tray', 'cube');
-        }
+function openChest(){
+  const chest = document.getElementById('chest');
+  let cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  if (chest){
+    chest.classList.add('open');
+    const r = chest.getBoundingClientRect();
+    cx = r.left + r.width / 2;
+    cy = r.top + r.height * 0.35;
+  }
+  confetti();
+  setMusic('fanfare');
+  const layer = document.getElementById('stars');
+  layer.innerHTML = '';
+  setTimeout(() => burstStars(cx, cy, 40), 450);
+  setTimeout(() => burstStars(cx, cy, 30), 1100);
+  setTimeout(() => { layer.innerHTML = ''; }, 9000);
+  setTimeout(() => { S.chestOpen = true; render(); }, 1100);
+}
 
-        function showFeedback(text, emoji) {
-            const box = document.getElementById('feedback-box');
-            const card = document.getElementById('feedback-card');
-            document.getElementById('feedback-text').textContent = text;
-            document.getElementById('feedback-emoji').textContent = emoji;
-            box.classList.remove('hidden');
-            box.classList.add('flex');
-            card.classList.remove('pop-in');
-            void card.offsetWidth;
-            card.classList.add('pop-in');
+function startGame(){
+  if (!QUESTIONS.length) QUESTIONS = makeQuestions();
+  enterFullscreen();
+  if (audio.on) musicOn();
+  if (!timerId) timerId = setInterval(tick, 1000);
+  S.screen = 'game';
+  S.qi = 0;
+  startQuestion();
+  render();
+}
 
-            if (feedbackTimeout) clearTimeout(feedbackTimeout);
-            feedbackTimeout = setTimeout(() => {
-                box.classList.add('hidden');
-                box.classList.remove('flex');
-            }, 1800);
-        }
+function mascot(color, ink){
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="44" cy="22" r="8" fill="${color}"/>
+    <circle cx="50" cy="54" r="36" fill="${color}"/>
+    <circle cx="37" cy="48" r="9" fill="#fff"/>
+    <circle cx="63" cy="48" r="9" fill="#fff"/>
+    <circle cx="39" cy="49" r="4.5" fill="#1d2a57"/>
+    <circle cx="65" cy="49" r="4.5" fill="#1d2a57"/>
+    <path d="M38 68 Q50 78 62 68" stroke="#1d2a57" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <circle cx="76" cy="20" r="11" fill="#fff" stroke="#1d2a57" stroke-width="4"/>
+    <path d="M84 28 L93 37" stroke="#1d2a57" stroke-width="6" stroke-linecap="round"/>
+  </svg>`;
+}
 
-        function checkAnswer() {
-            if (busy) return;
-            const total = tensCount * 10 + onesCount;
-            const bear = document.getElementById('bear-emoji');
+function logo(){
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="42" cy="42" r="28" fill="#fff" stroke="#1d2a57" stroke-width="8"/>
+    <circle cx="42" cy="42" r="14" fill="#f2b705"/>
+    <path d="M62 62 L88 88" stroke="#1d2a57" stroke-width="12" stroke-linecap="round"/>
+  </svg>`;
+}
 
-            if (total === targetNumber) {
-                busy = true;
-                eatCookies(bear);
-            } else {
-                playGentleError();
-                const targetEl = document.getElementById('target-number');
-                targetEl.classList.remove('shake');
-                void targetEl.offsetWidth;
-                targetEl.classList.add('shake');
+function header(){
+  const icons = S.screen === 'start' ? '' : `<div class="icon-row">
+    <button class="btn ghost icon" onclick="toggleMusic()" aria-label="${audio.on ? 'Müziği kapat' : 'Müziği aç'}">${audio.on ? ICON_SOUND : ICON_MUTE}</button>
+    <button class="btn ghost icon" onclick="toggleFullscreen()" aria-label="${isFull() ? 'Tam ekrandan çık' : 'Tam ekran'}">${isFull() ? ICON_EXIT : ICON_FULL}</button>
+    <button class="btn ghost icon" onclick="restartGame()" aria-label="Tekrar oyna">${ICON_REPLAY}</button>
+  </div>`;
+  return `<header><div class="brand">${logo()}</div>${icons}</header>`;
+}
 
-                if (total === 0) {
-                    showFeedback("Önce kurabiye koyalım!", "🐻");
-                } else if (total < targetNumber) {
-                    showFeedback("Ayıcık biraz daha istiyor!", "⬆️");
-                } else {
-                    showFeedback("Biraz fazla kurabiye oldu!", "⬇️");
-                }
-            }
-        }
+function scoresHTML(activeIdx){
+  return `<div class="scores">` + TEAMS.map((t, i) => `
+    <div class="team ${i === activeIdx ? 'active' : ''} ${S.lastPop === i ? 'pop' : ''}" style="--c:${t.color}">
+      ${mascot(t.color)}
+      <div class="ts"><b>${S.scores[i]}</b></div>
+    </div>`).join('') + `</div>`;
+}
 
-        // Doğru sayıda: ayı ekrana gelir ve kurabiyeleri tek tek yer
-        function eatCookies(bear) {
-            const items = [
-                ...document.getElementById('tens-tray').children,
-                ...document.getElementById('ones-tray').children
-            ];
-            const eater = document.getElementById('eat-bear');
-            const face = document.getElementById('eat-bear-face');
-            eater.classList.remove('hidden');
-            eater.classList.add('flex');
-            bear.textContent = '😋';
-            eater.animate(
-                [{ transform: 'translate(-50%, -50%) scale(0.2)', opacity: 0 },
-                 { transform: 'translate(-50%, -50%) scale(1.08)', opacity: 1, offset: 0.7 },
-                 { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }],
-                { duration: 350, easing: 'ease-out', fill: 'forwards' }
-            );
+function startHTML(){
+  return `<div class="start-screen">
+    <div class="start-mascots">${mascot(TEAMS[0].color)}${mascot(TEAMS[1].color)}${mascot(TEAMS[2].color)}</div>
+    <h2 class="hero">
+      <span class="l"><span class="c1">Sayı</span> <span class="c2">Dedektifleri:</span></span>
+      <span class="l"><span class="c3">Kayıp</span> <span class="c4">Yıldızların</span></span>
+      <span class="l"><span class="c5">Peşinde</span></span>
+    </h2>
+    <button class="start-btn" onclick="startGame()">Maceraya başla</button>
+  </div>`;
+}
 
-            const mouth = document.getElementById('bear-mouth');
-            const chomp = () => mouth.animate(
-                [{ transform: 'scaleY(1)' }, { transform: 'scaleY(0.25)' }, { transform: 'scaleY(1)' }],
-                { duration: 260, easing: 'ease-in-out' }
-            );
-            // Kurabiyelerin uçup gideceği nokta: ayının ağzı
-            const er = eater.getBoundingClientRect();
-            const mr = document.getElementById('bear-mouth').getBoundingClientRect();
-            const tx = mr.left + mr.width / 2;
-            const ty = mr.top + mr.height / 2;
-            const sizePx = Math.min(window.innerWidth, window.innerHeight) * 0.07;
+function gameHTML(){
+  const n = QUESTIONS[S.qi];
+  const team = TEAMS[curTeam()];
+  const complete = S.done[0] && S.done[1];
 
-            const stagger = 150, flight = 600;
-            items.forEach((el, i) => {
-                const r = el.getBoundingClientRect();
-                const sx = r.left + r.width / 2;
-                const sy = r.top + r.height / 2;
-                el.style.visibility = 'hidden';
+  const parts = PARTS.map((part, p) => {
+    const isActive = !complete && p === S.part;
+    const isDone = S.done[p];
+    const correct = part.correct(n);
+    const opts = S.opts[p].map((o, i) => {
+      let c = 'opt';
+      if (o.dis) c += ' bad';
+      else if (isDone && o.v === correct) c += ' good';
+      else if (isDone) c += ' dim';
+      return `<button class="${c}" aria-label="${o.v}" ${(o.dis || isDone || !isActive) ? 'disabled' : ''} onclick="pick(${i})">${o.v}</button>`;
+    }).join('');
+    const cls = ['part', isActive ? 'active' : '', (!isActive && !isDone) ? 'off' : ''].join(' ');
+    const mark = isDone && !S.exhausted[p] ? `<div class="mark">${ICON_CHECK}</div>` : '';
+    return `<div class="${cls}" style="--c:${team.color}">
+      <div class="arrow">${p === 0 ? ICON_LEFT : ICON_RIGHT}</div>
+      <div class="opts">${opts}</div>
+      ${mark}
+    </div>`;
+  }).join('');
 
-                const fly = document.createElement('div');
-                fly.textContent = '🍪';
-                fly.style.cssText = `position:fixed; left:${sx - sizePx / 2}px; top:${sy - sizePx / 2}px; width:${sizePx}px; height:${sizePx}px; font-size:${sizePx}px; line-height:1; text-align:center; z-index:55; pointer-events:none;`;
-                document.body.appendChild(fly);
+  return `
+    ${scoresHTML(curTeam())}
+    <div class="panel">
+      <div class="turn" style="--c:${team.color};--ci:${team.ink}">
+        ${mascot('#ffffff')}
+        <div class="qno">${S.qi + 1}/${QUESTIONS.length}</div>
+        <div class="timer-pill" id="timer">${S.timeLeft}</div>
+      </div>
+      <div class="strip"><div id="tfill" style="width:${S.timeLeft / TIME_LIMIT * 100}%;background:${team.color}"></div></div>
+      <div class="numcard"><div class="num">${n}</div></div>
+      <div class="parts">${parts}</div>
+      <div class="controls">
+        <button class="btn ghost icon" onclick="reveal()" aria-label="Cevabı göster" ${complete ? 'disabled' : ''}>${ICON_EYE}</button>
+        <button class="btn icon" onclick="nextQ()" aria-label="Sonraki soru" ${complete ? '' : 'disabled'}>${ICON_NEXT}</button>
+      </div>
+    </div>`;
+}
 
-                const dx = tx - sx, dy = ty - sy;
-                const anim = fly.animate(
-                    [{ transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
-                     { transform: `translate(${dx}px, ${dy}px) scale(0.25) rotate(300deg)`, opacity: 0.2 }],
-                    { duration: flight, delay: i * stagger, easing: 'ease-in', fill: 'both' }
-                );
-                anim.onfinish = () => {
-                    fly.remove();
-                    playCrunch();
-                    chomp();
-                };
-            });
+const BREAK_TITLES = ['Hareket Molası', 'Takım Hareketi', 'Hayvan Molası', 'Hadi Herkes Kalksın'];
 
-            launchConfetti();
-            playSuccessSound();
+function breakHTML(){
+  const teamBreak = S.breakIdx % 2 === 1;
+  const mascots = teamBreak
+    ? `<div class="start-mascots once" style="margin:18px 0">${TEAMS.map(t => mascot(t.color)).join('')}</div>`
+    : '';
+  return `<div class="panel brk">
+    <h2>${BREAK_TITLES[S.breakIdx % BREAK_TITLES.length]}</h2>
+    ${mascots}
+    <div class="move pop">${MOVES[S.breakIdx % MOVES.length]}</div>
+    <div style="margin-top:26px"><button class="btn icon" onclick="afterBreak()" aria-label="Devam et">${ICON_NEXT}</button></div>
+  </div>`;
+}
 
-            const totalMs = items.length * stagger + flight + 1400;
-            setTimeout(() => {
-                eater.animate(
-                    [{ transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-                     { transform: 'translate(-50%, -50%) scale(0.2)', opacity: 0 }],
-                    { duration: 300, easing: 'ease-in', fill: 'forwards' }
-                ).onfinish = () => {
-                    eater.classList.add('hidden');
-                    eater.classList.remove('flex');
-                };
-                bear.textContent = '🐻';
-                generateTargetNumber();
-                busy = false;
-            }, totalMs);
-        }
+const QUIET_SECS = 10;
+let quietId = null;
+function startQuietCount(){
+  clearInterval(quietId);
+  let n = QUIET_SECS;
+  quietId = setInterval(() => {
+    n--;
+    const el = document.getElementById('qc');
+    if (el) el.textContent = Math.max(n, 0);
+    if (n <= 0) clearInterval(quietId);
+  }, 1000);
+}
 
-        function launchConfetti() {
-            const colors = ['#f59e0b', '#38bdf8', '#10b981', '#f43f5e', '#a855f7'];
-            for (let i = 0; i < 35; i++) {
-                const piece = document.createElement('div');
-                piece.className = 'confetti-piece';
-                piece.style.left = Math.random() * 100 + 'vw';
-                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                piece.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
-                piece.style.animationDelay = (Math.random() * 0.4) + 's';
-                document.body.appendChild(piece);
-                setTimeout(() => piece.remove(), 3500);
-            }
-        }
+function chestHTML(){
+  if (!S.chestOpen){
+    return `<div class="panel center" style="padding:40px 26px">
+      <h2 style="font-size:34px;margin:8px 0 6px;font-weight:900">Ödül Sandığı</h2>
+      <p class="story">Bütün soruları tamamladınız. Sandık sizi bekliyor!</p>
+      <div class="chest" id="chest">
+        <div class="glow"></div>
+        <div class="body"></div><div class="band"></div><div class="lid"></div>
+      </div>
+      <button class="btn icon" onclick="openChest()" aria-label="Sandığı aç">${ICON_NEXT}</button>
+    </div>`;
+  }
+  const cards = TEAMS.map((t, i) => `<div class="badge" style="--c:${t.color}">
+      ${mascot(t.color)}
+      <div class="bt" style="font-size:34px">${S.scores[i]}</div>
+    </div>`).join('');
+  return `<div class="panel center" style="padding:34px 26px">
+    <div class="chest open" id="chest"><div class="glow"></div><div class="body"></div><div class="band"></div><div class="lid"></div></div>
+    <h2 style="font-size:52px;margin:6px 0 4px;font-weight:900">Tebrikler!</h2>
+    <div class="results">${cards}</div>
+    <div style="margin-top:26px"><button class="btn icon" onclick="restartGame()" aria-label="Tekrar oyna">${ICON_REPLAY}</button></div>
+  </div>`;
+}
 
-        window.addEventListener('resize', () => { fitTray('tens-tray', 'jar'); fitTray('ones-tray', 'cube'); });
-        window.onload = function () {
-            document.getElementById('target-number').textContent = targetNumber;
-            updateCounters();
-        };
-    </script>
- </body>
+function render(){
+  let body = '';
+  if (S.screen === 'start') body = startHTML();
+  else if (S.screen === 'game') body = gameHTML();
+  else if (S.screen === 'break') { body = scoresHTML(-1) + breakHTML(); }
+  else if (S.screen === 'chest') body = scoresHTML(-1) + chestHTML();
+  document.body.classList.toggle('is-start', S.screen === 'start');
+  document.body.style.background = S.screen === 'game' ? TEAMS[curTeam()].color : '';
+  document.getElementById('app').innerHTML = (S.screen === 'start' ? '' : header()) + body;
+}
+
+function confetti(){
+  const c = document.getElementById('confetti');
+  c.innerHTML = '';
+  const cols = [...TEAMS.map(t => t.color), '#ffffff', '#7c5cff'];
+  for (let k = 0; k < 80; k++){
+    const d = document.createElement('i');
+    d.style.left = (Math.random() * 100) + '%';
+    d.style.background = cols[k % cols.length];
+    d.style.animationDelay = (Math.random() * 0.8) + 's';
+    d.style.animationDuration = (2.4 + Math.random() * 1.6) + 's';
+    c.appendChild(d);
+  }
+  setTimeout(() => { c.innerHTML = ''; }, 5000);
+}
+
+newGame();
+render();
+</script>
+</body>
 </html>
