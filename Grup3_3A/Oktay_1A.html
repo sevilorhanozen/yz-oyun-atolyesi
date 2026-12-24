@@ -1,584 +1,377 @@
 <!doctype html>
 <html lang="tr">
  <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aç Ayıcık Kurabiye Dükkanı - Onluk ve Birlik</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sticker Köyü</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&amp;display=swap" rel="stylesheet">
   <style>
-        #tens-tray, #ones-tray { padding: 2vmin; padding-top: 9vmin; }
-        /* Yerleşim kuralları: Tailwind yüklenmese de tahta tam dolsun */
-        * { box-sizing: border-box; }
-        body { margin: 0; }
-        .w-full { width: 100%; }
-        .flex { display: flex; }
-        .flex-col { flex-direction: column; }
-        .flex-wrap { flex-wrap: wrap; }
-        .flex-1 { flex: 1 1 0%; }
-        .flex-shrink-0 { flex-shrink: 0; }
-        .min-h-0 { min-height: 0; }
-        .grid { display: grid; }
-        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .grid-cols-\[1fr_auto_1fr\] { grid-template-columns: 1fr auto 1fr; }
-        .items-center { align-items: center; }
-        .justify-center { justify-content: center; }
-        .justify-self-start { justify-self: start; }
-        .content-center { align-content: center; }
-        .relative { position: relative; }
-        .absolute { position: absolute; }
-        .fixed { position: fixed; }
-        .inset-0 { inset: 0; }
-        .left-1\/2 { left: 50%; }
-        .top-1\/2 { top: 50%; }
-        .-translate-x-1\/2 { transform: translateX(-50%); }
-        .hidden { display: none; }
-        .overflow-hidden { overflow: hidden; }
-        .overflow-auto { overflow: auto; }
-        .z-40 { z-index: 40; }
-        .z-50 { z-index: 50; }
-        .pointer-events-none { pointer-events: none; }
-        main { flex: 1 1 0%; min-height: 0; }
+:root{--ink:#243047;--sky:#eaf6ff;--line:#c9dcef;--muted:#6b7a90}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);background:var(--sky);display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 32px}
+h1{margin:0;font-size:clamp(28px,4vw,42px);font-weight:900;letter-spacing:-.01em}
+.count{background:#fff;border-radius:999px;padding:12px 20px;font-weight:800;font-size:20px;box-shadow:0 3px 0 var(--line)}
+main{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:8px 20px 48px}
+.screen{width:min(1040px,100%);display:none}
+.screen.on{display:block}
+.center{text-align:center}
+.row{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.lead{font-size:clamp(20px,2.6vw,28px);font-weight:700;color:var(--muted);text-align:center;margin:8px 0 36px}
+.btn{font:inherit;font-weight:900;font-size:clamp(20px,2.6vw,26px);border:0;border-radius:20px;padding:16px 30px;cursor:pointer;color:#fff;background:#3a86ff;box-shadow:0 6px 0 #2a64c4}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #2a64c4}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 6px 0 var(--line)}
+.btn.alt:active{box-shadow:0 2px 0 var(--line)}
+.btn.small{font-size:18px;padding:10px 18px;border-radius:14px;box-shadow:0 4px 0 var(--line)}
+.btn[hidden]{display:none}
 
-        html, body { height: 100%; }
-        main { flex: 1 1 0%; min-height: 0; }
-        footer { flex-shrink: 0; }
-        header { flex-shrink: 0; }
-        body {
-            font-family: 'Fredoka', sans-serif;
-            background: linear-gradient(135deg, #fef3c7 0%, #e0f2fe 50%, #fce7f3 100%);
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            padding: 1.5vmin 2vmin;
-            gap: 1.5vmin;
-        }
+/* map */
+.pathwrap{position:relative;padding:20px 0}
+.road{position:absolute;left:8%;right:8%;top:50%;height:14px;margin-top:-7px;border-radius:99px;background:repeating-linear-gradient(90deg,#b9cfe3 0 22px,transparent 22px 36px)}
+.nodes{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.node{--c:#3a86ff;font:inherit;color:var(--ink);background:#fff;border:0;border-radius:28px;padding:22px 14px 24px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;box-shadow:0 6px 0 var(--line);border-top:10px solid var(--c)}
+.node:disabled{cursor:default}
+.node.locked{border-top-color:#b7c3d3}
+.node.locked>*{opacity:.5}
+.node.done{background:#f1faf5}
+.node.next{box-shadow:0 6px 0 var(--c)}
+.nl{font-size:72px;font-weight:900;line-height:1;color:var(--c)}
+.nn{font-size:22px;font-weight:900}
+.ns{font-size:17px;font-weight:700;color:var(--muted);text-align:center}
+.node.next .ns{color:var(--c)}
 
-        /* Üst bar */
-        .bear-card {
-            display: flex; align-items: center; gap: 1.2vmin;
-            background: rgba(255,255,255,0.92);
-            border: 0.5vmin solid #fcd34d;
-            border-radius: 3vmin;
-            padding: 1vmin 2vmin;
-            box-shadow: 0 0.5vmin 1.5vmin rgba(0,0,0,0.06);
-        }
-        .bear-face { font-size: 7vmin; line-height: 1; display: inline-block; }
-        .bear-title { font-weight: 700; font-size: 3vmin; color: #334155; }
-        .target-box {
-            display: flex; align-items: center; gap: 1.5vmin;
-            background: #fff;
-            border: 0.8vmin solid #fbbf24;
-            border-radius: 4vmin;
-            padding: 1vmin 3.5vmin;
-            box-shadow: 0 1vmin 2.5vmin rgba(0,0,0,0.1);
-        }
-        .target-label { font-weight: 700; font-size: 3.6vmin; color: #475569; letter-spacing: 0.1vmin; text-transform: uppercase; }
-        .target-number { font-weight: 700; font-size: 11vmin; line-height: 1; color: #d97706; }
-        .target-cookie { font-size: 6vmin; line-height: 1; }
-        .icon-btn {
-            font-size: 3.6vmin; background: #fffbeb; color: #d97706;
-            border-radius: 2vmin; padding: 1vmin 1.4vmin; line-height: 1;
-            cursor: pointer;
-        }
-        .icon-btn:hover { background: #fef3c7; }
+/* quiz */
+.qtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.stage{font-size:24px;font-weight:900}
+.dots{display:flex;gap:10px}
+.dot{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px var(--line)}
+.dot.on{box-shadow:none}
+.qcard{background:#fff;border-radius:32px;padding:clamp(24px,4vw,44px);box-shadow:0 8px 0 var(--line)}
+.speak{font:inherit;font-weight:900;font-size:20px;border:3px solid #3a86ff;color:#3a86ff;background:#fff;border-radius:999px;padding:10px 22px;cursor:pointer}
+.prompt{font-size:clamp(34px,5vw,56px);font-weight:900;line-height:1.2;margin:22px 0 30px;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.opt{font:inherit;font-weight:900;font-size:clamp(26px,3.6vw,40px);color:var(--ink);background:#f5f9fd;border:4px solid #d6e4f2;border-radius:24px;padding:28px 12px;cursor:pointer;box-shadow:0 6px 0 #d6e4f2}
+.opt .em{display:flex;align-items:center;justify-content:center;height:clamp(96px,14vw,150px);font-size:clamp(70px,10vw,110px);line-height:1;margin-bottom:10px}
+.pic{display:flex;align-items:center;justify-content:center;width:clamp(150px,20vw,200px);height:clamp(150px,20vw,200px);margin:-8px auto 26px;font-size:clamp(90px,13vw,130px);line-height:1;background:#fff;border-radius:50%;box-shadow:0 6px 0 var(--line)}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 #d6e4f2}
+.opts.letters .opt{font-size:clamp(64px,9vw,104px);padding:20px 12px;line-height:1.1}
+.opt:disabled{cursor:default}
+.opt.right{background:#2bb673;border-color:#2bb673;color:#fff;box-shadow:0 6px 0 #1f9a5f}
+.opt.wrong{background:#fff1ee;border-color:#ff7a59;color:#b84a2c;box-shadow:0 6px 0 #ffd3c6}
+.fb{min-height:40px;margin:24px 0 0;text-align:center;font-size:clamp(22px,3vw,30px);font-weight:900}
+.fb.good{color:#1f9a5f}
+.fb.try{color:#c4502f}
 
-        .btn-3d { transition: transform 0.1s ease, box-shadow 0.1s ease; cursor: pointer; }
-        .btn-3d:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.2) !important; }
-        .big-btn {
-            font-size: 3.4vmin; font-weight: 700; line-height: 1;
-            border-width: 0.5vmin; border-style: solid; border-radius: 3vmin;
-            padding: 2vmin 3vmin; white-space: nowrap;
-        }
+/* done */
+#done .qcard{padding:48px 32px}
+.sticker{width:170px;height:170px;margin:0 auto 18px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:96px;font-weight:900;box-shadow:0 8px 0 rgba(36,48,71,.18);border:8px solid #fff;transform:rotate(-6deg)}
+#done h2{font-size:clamp(34px,5vw,50px);font-weight:900;margin:0 0 12px}
+#done p{font-size:clamp(20px,2.6vw,26px);color:var(--muted);font-weight:700;margin:0 0 30px}
 
-        /* Onluk kavanoz (10 kurabiye) */
-        .ten-rod {
-            width: 16vmin;
-            height: 24vmin;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            border-radius: 4vmin 4vmin 4.5vmin 4.5vmin;
-            border: 0.7vmin solid #0284c7;
-            background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
-            box-shadow: 0 1vmin 0 #0369a1, inset 0 0 2vmin rgba(255,255,255,0.8);
-            cursor: pointer;
-            transition: transform 0.12s ease;
-            position: relative;
-            padding: 1.4vmin 1vmin 1.2vmin 1vmin;
-            margin-top: 3vmin;
-            flex-shrink: 0;
-        }
-        .ten-rod::before {
-            content: '';
-            position: absolute;
-            top: -2.2vmin;
-            width: 11vmin;
-            height: 2.2vmin;
-            background: #f59e0b;
-            border: 0.6vmin solid #b45309;
-            border-radius: 1.2vmin;
-        }
-        .jar-cookies { padding-bottom: 1.2vmin;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            grid-template-rows: repeat(5, 1fr);
-            gap: 0.2vmin 0.6vmin;
-            justify-items: center;
-            align-items: center;
-            width: 100%;
-            flex: 1;
-            min-height: 0;
-            overflow: hidden;
-            padding-top: 0.6vmin;
-        }
-        .jar-cookie { font-size: 1.1em; line-height: 1; }
-        .ten-badge {
-            font-size: 1.1em; font-weight: 700; line-height: 1;
-            background: #0284c7; color: #fff;
-            padding: 0.6vmin 1.6vmin; border-radius: 9999px;
-            box-shadow: 0 0.3vmin 0.6vmin rgba(0,0,0,0.15);
-        }
-        .ten-rod:hover { transform: scale(1.06); }
-        .ten-rod:active { transform: scale(0.92); }
+/* village */
+.houses{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:34px 0 10px;align-items:end}
+.house{display:flex;flex-direction:column;align-items:center}
+.roof{width:0;height:0;border-left:105px solid transparent;border-right:105px solid transparent;border-bottom:78px solid #ff7a59}
+.body{width:190px;height:140px;background:#fff;border-radius:0 0 16px 16px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:44px;color:#9aa8ba;box-shadow:0 6px 0 var(--line)}
+.house.locked .body{background:#e6edf5}
+.house .sticker{width:110px;height:110px;margin:0;font-size:64px;border-width:6px;transform:rotate(4deg)}
+.ground{height:18px;border-radius:99px;background:#bfe3c4;margin-top:4px}
+#village h2{font-size:clamp(34px,5vw,50px);font-weight:900;margin:0}
+#village .sub{font-size:22px;font-weight:700;color:var(--muted);margin:8px 0 0}
 
-        /* Birlik kurabiye */
-        .one-cube {
-            width: 12.5vmin;
-            height: 12.5vmin;
-            border-radius: 9999px;
-            background: linear-gradient(145deg, #fde68a, #f59e0b);
-            border: 0.5vmin solid #b45309;
-            box-shadow: 0 0.9vmin 0 #b45309;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 8vmin;
-            line-height: 1;
-            flex-shrink: 0;
-            transition: transform 0.12s ease;
-        }
-        .one-cube:hover { transform: scale(1.1); }
-        .one-cube:active { transform: scale(0.9); }
+/* animations */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.6) rotate(-8deg)}70%{transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes spin-in{from{opacity:0;transform:rotate(-200deg) scale(.4)}to{opacity:1;transform:rotate(-6deg) scale(1)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.screen.on{animation:rise .45s ease-out both}
+.node{animation:rise .5s ease-out backwards}
+.node:nth-child(2){animation-delay:.1s}
+.node:nth-child(3){animation-delay:.2s}
+.node.next .nl{display:inline-block;animation:bob 1.8s ease-in-out infinite}
+.prompt{animation:rise .4s ease-out both}
+.pic{animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both,bob 2.4s ease-in-out .6s infinite}
+.opt{animation:rise .4s ease-out backwards}
+.opts .opt:nth-child(2){animation-delay:.08s}
+.opts .opt:nth-child(3){animation-delay:.16s}
+.opt.wrong{animation:wiggle .4s ease-in-out}
+.opt.right{animation:pop .45s cubic-bezier(.2,.9,.3,1.3) both}
+.dot.on{animation:pop .4s ease-out both}
+#done .sticker{animation:spin-in .8s cubic-bezier(.2,.9,.3,1.2) both}
+.house{animation:rise .5s ease-out both}
+.house:nth-child(2){animation-delay:.1s}
+.house:nth-child(3){animation-delay:.2s}
+.house:not(.locked) .sticker{animation:pop .7s cubic-bezier(.2,.9,.3,1.3) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
 
-        /* Sepet etiketleri ve sayaçları */
-        .tray-label {
-            position: absolute;
-            top: 1.2vmin; left: 1.2vmin;
-            font-size: 4.8vmin; font-weight: 700; line-height: 1;
-            color: #fff; padding: 1vmin 2.4vmin; border-radius: 2.4vmin;
-            box-shadow: 0 0.5vmin 1vmin rgba(0,0,0,0.15);
-            z-index: 2;
-        }
-        .tray-count {
-            position: absolute;
-            top: 1.2vmin; right: 1.2vmin;
-            font-size: 4.8vmin; font-weight: 700; line-height: 1;
-            color: #fff; padding: 1vmin 2.4vmin; border-radius: 2.4vmin;
-            min-width: 6vmin; text-align: center;
-            box-shadow: 0 0.5vmin 1vmin rgba(0,0,0,0.15);
-            z-index: 2;
-        }
-
-        /* Animasyonlar */
-        @keyframes popIn {
-            0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
-            70% { transform: scale(1.12) rotate(4deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0deg); opacity: 1; }
-        }
-        .pop-in { animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
-
-        @keyframes pulseGlow {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.06); }
-        }
-        .bundle-glow { animation: pulseGlow 1.1s infinite ease-in-out; }
-
-        @keyframes confettiFall {
-            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
-        }
-        .confetti-piece {
-            position: fixed; top: -20px; width: 1.2vmin; height: 1.2vmin;
-            border-radius: 0.3vmin; z-index: 60; pointer-events: none;
-            animation: confettiFall linear forwards;
-        }
-
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-6px); }
-            40%, 80% { transform: translateX(6px); }
-        }
-        .shake { animation: shake 0.35s ease; }
-    </style>
+@media (max-width:640px){
+  .nodes{grid-template-columns:repeat(2,1fr)}
+  .opts{grid-template-columns:1fr}
+  .houses{gap:8px}.roof{border-left-width:60px;border-right-width:60px;border-bottom-width:50px}
+  .body{width:100%;height:110px}.house .sticker{width:80px;height:80px;font-size:44px}
+}
+</style>
  </head>
  <body>
-  <!-- ÜST BAR: Ayıcık, hedef sayı -->
-  <header class="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 flex-shrink-0">
-   <div class="justify-self-start bear-card">
-    <span id="bear-emoji" class="bear-face transition-transform duration-300">🐻</span> <span class="bear-title">Kurabiye Dükkanı</span>
-   </div>
-   <div class="target-box">
-    <span class="target-label">İSTEK:</span> <span id="target-number" class="target-number">14</span> <span class="target-cookie">🍪</span> <button onclick="generateTargetNumber()" title="Yeni Sipariş" class="icon-btn">🔄</button>
-   </div>
-   <div></div>
+  <header>
+   <h1>Sticker Köyü</h1>
+   <div class="count" id="count"></div>
   </header>
-  <!-- Doğru sayıda ekrana gelen ayı -->
-  <div id="eat-bear" class="fixed left-1/2 top-1/2 z-50 hidden flex-col items-center justify-center bg-white border-[0.8vmin] border-emerald-400 rounded-[5vmin] shadow-2xl px-[4vmin] py-[2vmin]" style="transform: translate(-50%, -50%); width: 34vmin;">
-   <svg id="eat-bear-face" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="width: 26vmin; height: auto; display: block;">
-    <ellipse cx="44" cy="172" rx="17" ry="32" fill="#8B5A2B" transform="rotate(18 44 172)" /> <ellipse cx="156" cy="172" rx="17" ry="32" fill="#8B5A2B" transform="rotate(-18 156 172)" /> <ellipse cx="100" cy="178" rx="62" ry="56" fill="#8B5A2B" /> <ellipse cx="100" cy="186" rx="36" ry="36" fill="#D9B38C" /> <ellipse cx="72" cy="226" rx="24" ry="13" fill="#6B4520" /> <ellipse cx="128" cy="226" rx="24" ry="13" fill="#6B4520" /> <circle cx="50" cy="50" r="22" fill="#8B5A2B" /> <circle cx="150" cy="50" r="22" fill="#8B5A2B" /> <circle cx="50" cy="52" r="11" fill="#D9B38C" /> <circle cx="150" cy="52" r="11" fill="#D9B38C" /> <circle cx="100" cy="100" r="62" fill="#8B5A2B" /> <ellipse cx="100" cy="124" rx="30" ry="23" fill="#D9B38C" /> <ellipse cx="66" cy="110" rx="9" ry="6" fill="#E8868A" opacity="0.6" /> <ellipse cx="134" cy="110" rx="9" ry="6" fill="#E8868A" opacity="0.6" /> <circle cx="78" cy="90" r="7.5" fill="#2A1A0E" /> <circle cx="122" cy="90" r="7.5" fill="#2A1A0E" /> <circle cx="80.5" cy="87.5" r="2.5" fill="#FFFFFF" /> <circle cx="124.5" cy="87.5" r="2.5" fill="#FFFFFF" /> <ellipse cx="100" cy="114" rx="11" ry="8" fill="#3B2314" /> <ellipse id="bear-mouth" cx="100" cy="138" rx="13" ry="9" fill="#5A2A1A" style="transform-box: fill-box; transform-origin: center;" />
-   </svg>
-   <span class="font-bold text-emerald-700 whitespace-nowrap" style="font-size: 4.4vmin;">Ham hum! Nefis!</span>
-  </div>
-  <!-- GERİ BİLDİRİM: ekranın ortasında büyük kart -->
-  <div id="feedback-box" class="fixed inset-0 z-40 hidden items-center justify-center pointer-events-none p-4">
-   <div id="feedback-card" class="bg-white border-8 border-amber-400 text-slate-800 rounded-[2.5rem] shadow-2xl px-8 py-6 sm:px-12 sm:py-10 flex flex-col items-center gap-3 text-center max-w-[90vw]">
-    <span id="feedback-emoji" class="text-7xl sm:text-9xl leading-none">🐻</span> <span id="feedback-text" class="font-bold text-3xl sm:text-5xl text-slate-800 leading-tight">Biraz daha isterim!</span>
-   </div>
-  </div>
-  <!-- ANA OYUN ALANI -->
-  <main class="w-full flex-1 min-h-0 grid grid-cols-2 gap-[2vmin]">
-   <!-- ONLUK KAVANOZ SEPETİ (SOL - MAVİ) -->
-   <section class="relative bg-white/85 rounded-[3vmin] border-[0.6vmin] border-sky-300 shadow-lg min-h-0 overflow-hidden">
-    <span class="tray-label bg-sky-500">ONLUK</span> <span class="tray-count bg-sky-500" id="tens-count">0</span>
-    <div id="tens-tray" class="absolute inset-0 p-[2vmin] pt-[9vmin] flex flex-wrap items-center justify-center content-center gap-[2.5vmin] overflow-auto"></div>
+  <main>
+   <section id="map" class="screen">
+    <p class="lead">Sticker köyüne ulaşmak için kapıları aç. Sesleri dinle, doğru harfi seç!</p>
+    <div class="pathwrap">
+     <div class="road"></div>
+     <div class="nodes" id="nodes"></div>
+    </div>
+    <div class="center" style="margin-top:44px">
+     <button class="btn" id="toVillage" hidden>Sticker köyünü gör</button>
+    </div>
    </section>
-   <!-- BİRLİK KURABİYE SEPETİ (SAĞ - SARI) -->
-   <section class="relative bg-white/85 rounded-[3vmin] border-[0.6vmin] border-amber-300 shadow-lg min-h-0 overflow-hidden">
-    <span class="tray-label bg-amber-500 text-white">BİRLİK</span> <span class="tray-count bg-amber-500" id="ones-count">0</span>
-    <div id="ones-tray" class="absolute inset-0 p-[2vmin] pt-[9vmin] flex flex-wrap items-center justify-center content-center gap-[2vmin] overflow-auto"></div>
+   <section id="quiz" class="screen">
+    <div class="qtop">
+     <button class="btn alt small" id="back">Haritaya dön</button>
+     <div class="stage" id="stageName"></div>
+     <div class="dots" id="dots"></div>
+    </div>
+    <div class="qcard">
+     <div class="center">
+      <button class="speak" id="speak">Soruyu dinle</button>
+     </div>
+     <p class="prompt" id="prompt"></p>
+     <div class="opts" id="opts"></div>
+     <p class="fb" id="feedback"></p>
+    </div>
+   </section>
+   <section id="done" class="screen">
+    <div class="qcard center">
+     <div id="doneSticker"></div>
+     <h2 id="doneTitle">Kapı açıldı!</h2>
+     <p id="doneText"></p>
+     <button class="btn" id="cont">Devam</button>
+    </div>
+   </section>
+   <section id="village" class="screen">
+    <div class="qcard">
+     <h2 class="center">Sticker Köyü</h2>
+     <p class="sub center" id="villageSub"></p>
+     <div class="houses" id="houses"></div>
+     <div class="ground"></div>
+     <div class="row">
+      <button class="btn alt" id="toMap">Haritaya dön</button> <button class="btn alt" id="reset">Baştan başla</button>
+     </div>
+    </div>
    </section>
   </main>
-  <!-- 10 Birlik = 1 Onluk Birleştirme Butonu -->
-  <div id="bundle-alert" class="w-full text-center hidden flex-shrink-0">
-   <button onclick="bundleOnesToTen()" class="bundle-glow bg-gradient-to-r from-amber-400 to-sky-500 text-white border-[0.6vmin] border-white rounded-full shadow-2xl font-bold inline-flex items-center gap-2 cursor-pointer whitespace-nowrap" style="font-size: 3.4vmin; padding: 1.6vmin 3.4vmin;"> <span>🏺 10 Kurabiye = 1 Kavanoz Yap!</span> </button>
-  </div>
-  <!-- ALT KONTROL BUTONLARI -->
-  <footer class="w-full flex flex-wrap items-center justify-center gap-[2vmin] flex-shrink-0">
-   <button onclick="addTen()" class="btn-3d big-btn bg-sky-500 hover:bg-sky-400 text-white border-sky-700 shadow-[0_0.9vmin_0_#0369a1]"> +1 ONLUK (10) </button> <button onclick="addOne()" class="btn-3d big-btn bg-amber-400 hover:bg-amber-300 text-amber-950 border-amber-600 shadow-[0_0.9vmin_0_#b45309]"> +1 BİRLİK (1) </button> <button onclick="clearTray()" title="Hepsini Sil" class="btn-3d big-btn bg-rose-100 hover:bg-rose-200 text-rose-600 border-rose-300 shadow-[0_0.9vmin_0_#fda4af]"> 🗑️ </button> <button onclick="checkAnswer()" class="btn-3d big-btn bg-emerald-500 hover:bg-emerald-400 text-white border-emerald-700 shadow-[0_0.9vmin_0_#047857]"> 🐻 AYICIĞA VER! </button>
-  </footer>
   <script>
-        // --- OYUN DURUMU ---
-        let targetNumber = 14;
-        let tensCount = 0;
-        let onesCount = 0;
-        let feedbackTimeout = null;
-        let busy = false; // ayı yerken tahtaya dokunma
+const STAGES = [
+  { name: 'Y Ormanı', letter: 'Y', color: '#2bb673', qs: [
+    { p: 'Resmi en iyi ne anlatır?', w: 'yılan', o: ['Yılan yere sürünür.', 'Kedi odada uyur.', 'Ördek yürür.'], a: 0 },
+    { p: '"Yasemin denize yürüdü." Yasemin nereye yürüdü?', o: ['Denize', 'Odaya', 'Ormana'], a: 0 },
+    { p: '"Kemal kumla oynadı." Kemal ne ile oynadı?', o: ['Kumla', 'Lastikle', 'Dalla'], a: 0 }
+  ]},
+  { name: 'D Gölü', letter: 'D', color: '#3a86ff', qs: [
+    { p: '"Dede kıyıya yürüdü." Dede nereye yürüdü?', o: ['Ormana', 'Okula', 'Kıyıya'], a: 2 },
+    { p: '"Dedem odada uyudu." Dedem nerede uyudu?', o: ['Odada', 'Denizde', 'Ormanda'], a: 0 },
+    { p: 'Resmi en iyi ne anlatır?', w: 'dondurma', o: ['Dondurma tatlı.', 'Ördek yürür.', 'Kedi odada uyur.'], a: 0 }
+  ]},
+  { name: 'Z Dağı', letter: 'Z', color: '#ff7a59', qs: [
+    { p: '"Emir zeytin yedi." Emir ne yedi?', o: ['Zeytin', 'Elma', 'Tuz'], a: 0 },
+    { p: '"Kuzu tarlada yürüdü." Kuzu nerede yürüdü?', o: ['Tarlada', 'Denizde', 'Odada'], a: 0 },
+    { p: '"Ziya kırmızı kazak aldı." Ziya ne aldı?', o: ['Kazak', 'Kemer', 'Tuz'], a: 0 }
+  ]},
+];
 
-        // --- BASİT SES EFEKTLERİ (Web Audio API) ---
-        let audioCtx = null;
-        function ensureAudio() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) audioCtx = new AudioContext();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-        }
+const PIC = {
+  'dede': '👴',
+  'yüzük': '💍',
+  'ağaç': '🌳',
+  'top': '⚽',
+  'kapı': '🚪',
+  'kayık': '🛶',
+  'bal': '🍯',
+  'deniz': '🌊',
+  'elma': '🍎',
+  'ayı': '🐻',
+  'çiçek': '🌸',
+  'kalem': '✏️',
+  'zürafa': '🦒',
+  'uçak': '✈️',
+  'masa': '🍽️',
+  'kaz': '🦆',
+  'el': '✋',
+  'araba': '🚗',
+  'köpek': '🐶',
+  'gül': '🌹',
+  'kedi': '🐱',
+  'kuş': '🐦',
+  'yıldız': '⭐',
+  'kuyu': '<svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true"><rect x="30" y="40" width="7" height="50" rx="3" fill="#8a5a3b"/><rect x="83" y="40" width="7" height="50" rx="3" fill="#8a5a3b"/><path d="M20 46 L60 14 L100 46 Z" fill="#d9573b"/><rect x="30" y="54" width="60" height="6" rx="3" fill="#8a5a3b"/><line x1="60" y1="60" x2="60" y2="80" stroke="#6b4a2b" stroke-width="2"/><path d="M51 80 L69 80 L66 93 L54 93 Z" fill="#3a86ff"/><rect x="24" y="88" width="72" height="26" rx="6" fill="#9aa3ad"/><g fill="#7d8792"><circle cx="34" cy="96" r="5"/><circle cx="50" cy="96" r="5"/><circle cx="66" cy="96" r="5"/><circle cx="82" cy="96" r="5"/><circle cx="42" cy="106" r="5"/><circle cx="58" cy="106" r="5"/><circle cx="74" cy="106" r="5"/><circle cx="88" cy="106" r="4"/></g></svg>',
+  'yılan': '🐍',
+  'yaprak': '🍃',
+  'bayrak': '🚩',
+  'ayak': '🦶',
+  'dal': '🌿',
+  'bardak': '🥛',
+  'dondurma': '🍦',
+  'deve': '🐪',
+  'zil': '🔔',
+  'zeytin': '🫒',
+  'kuzu': '🐑',
+  'zar': '🎲',
+  'kazan': '🍲',
+  'zebra': '🦓',
+  'gözlük': '👓'
+};
 
-        function playTone(freq, type = 'sine', duration = 0.12, volume = 0.15) {
-            try {
-                ensureAudio();
-                if (!audioCtx) return;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (e) {}
-        }
+const KEY = 'sticker-koy-1';
+const $ = s => document.getElementById(s);
+let S = { done: [] };
+let cur = null, busy = false;
+try { S = JSON.parse(localStorage.getItem(KEY)) || S; } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
-        function playSuccessSound() {
-            playTone(523.25, 'triangle', 0.15, 0.2);
-            setTimeout(() => playTone(659.25, 'triangle', 0.15, 0.2), 120);
-            setTimeout(() => playTone(783.99, 'triangle', 0.25, 0.2), 240);
-            setTimeout(() => playTone(1046.50, 'triangle', 0.35, 0.2), 360);
-        }
+function say(t) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = 'tr-TR'; u.rate = 0.85;
+  speechSynthesis.speak(u);
+}
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  window.scrollTo(0, 0);
+}
+function sticker(st) {
+  return `<div class="sticker" style="background:${st.color}">${st.letter}</div>`;
+}
+function updateCount() {
+  $('count').textContent = `Sticker: ${S.done.length} / ${STAGES.length}`;
+}
 
-        function playCrunch() {
-            playTone(180, 'square', 0.08, 0.06);
-        }
+function renderMap() {
+  updateCount();
+  const wrap = $('nodes');
+  wrap.innerHTML = '';
+  STAGES.forEach((st, i) => {
+    const state = S.done.includes(i) ? 'done' : 'next';
+    const b = document.createElement('button');
+    b.className = 'node ' + state;
+    b.style.setProperty('--c', st.color);
+    b.disabled = state !== 'next';
+    const label = state === 'done' ? '✓ Sticker alındı' : 'Kapıyı aç!';
+    b.innerHTML = `<span class="nl">${st.letter}</span><span class="nn">${st.name}</span><span class="ns">${label}</span>`;
+    b.onclick = () => startStage(i);
+    wrap.appendChild(b);
+  });
+  $('toVillage').hidden = false;
+  show('map');
+}
 
-        function playGentleError() {
-            playTone(260, 'sine', 0.18, 0.15);
-            setTimeout(() => playTone(220, 'sine', 0.22, 0.15), 140);
-        }
+function startStage(i) {
+  cur = { i, q: 0 };
+  show('quiz');
+  renderQ();
+}
 
-        // --- OYUN FONKSİYONLARI ---
-        function generateTargetNumber() {
-            // 11 ile 99 arası, onluk ve birlik içeren sayılar
-            let newNum;
-            do {
-                newNum = Math.floor(Math.random() * 89) + 11;
-            } while (newNum === targetNumber || newNum % 10 === 0);
-            targetNumber = newNum;
-            document.getElementById('target-number').textContent = targetNumber;
-            clearTray(true);
-            playTone(440, 'sine', 0.08, 0.1);
-        }
+function renderQ() {
+  const st = STAGES[cur.i], q = st.qs[cur.q];
+  $('stageName').textContent = st.name;
+  $('dots').innerHTML = st.qs.map((_, k) =>
+    `<span class="dot${k < cur.q ? ' on' : ''}" style="${k < cur.q ? 'background:' + st.color : ''}"></span>`).join('');
+  $('prompt').textContent = q.p;
+  setFb('', '');
+  const opts = $('opts');
+  opts.className = 'opts' + (q.letters ? ' letters' : '');
+  opts.innerHTML = '';
+  document.querySelectorAll('.pic').forEach(x => x.remove());
+  if (q.w && PIC[q.w]) {
+    const im = document.createElement('div');
+    im.className = 'pic'; im.innerHTML = PIC[q.w];
+    $('prompt').after(im);
+  }
+  q.o.forEach((t, k) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    if (PIC[t]) {
+      b.innerHTML = `<span class="em">${PIC[t]}</span><span>${t}</span>`;
+    } else {
+      b.textContent = t;
+    }
+    b.onclick = () => answer(k, b);
+    opts.appendChild(b);
+  });
+  say(q.p);
+}
 
-        function addTen() {
-            if (busy) return;
-            if (tensCount >= 9) {
-                showFeedback("Çok fazla kavanoz oldu!", "🐻");
-                return;
-            }
-            playTone(340, 'triangle', 0.1, 0.15);
-            tensCount++;
+function setFb(text, cls) {
+  const f = $('feedback');
+  f.textContent = text;
+  f.className = 'fb' + (cls ? ' ' + cls : '');
+}
 
-            const rod = document.createElement('div');
-            rod.className = 'ten-rod pop-in';
-            rod.title = 'Silmek için dokun';
-            rod.innerHTML = `
-                <div class="jar-cookies">
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                </div>
-            `;
-            rod.onclick = () => {
-                if (busy) return;
-                playTone(260, 'sine', 0.08, 0.1);
-                rod.remove();
-                tensCount--;
-                updateCounters();
-            };
+function answer(k, b) {
+  if (busy) return;
+  const st = STAGES[cur.i], q = st.qs[cur.q];
+  if (k === q.a) {
+    busy = true;
+    b.classList.add('right');
+    [...$('opts').children].forEach(x => x.disabled = true);
+    setFb('Aferin!', 'good');
+    say('Aferin!');
+    setTimeout(() => {
+      cur.q++;
+      busy = false;
+      if (cur.q >= st.qs.length) finishStage(); else renderQ();
+    }, 1300);
+  } else {
+    b.classList.add('wrong');
+    b.disabled = true;
+    setFb('Olmadı, bir daha dene.', 'try');
+    say('Bir daha dene');
+  }
+}
 
-            document.getElementById('tens-tray').appendChild(rod);
-            updateCounters();
-        }
+function finishStage() {
+  const st = STAGES[cur.i];
+  if (!S.done.includes(cur.i)) S.done.push(cur.i);
+  save();
+  $('doneSticker').innerHTML = sticker(st);
+  $('doneTitle').textContent = st.name + ' kapısı açıldı!';
+  const left = STAGES.length - S.done.length;
+  $('doneText').textContent = left
+    ? `Sticker kazandın! Köye ${left} kapı kaldı.`
+    : 'Tüm stickerları topladın. Sticker köyü seni bekliyor!';
+  $('cont').textContent = left ? 'Haritaya dön' : 'Köye git';
+  show('done');
+  say('Harika! Sticker kazandın.');
+}
 
-        function addOne() {
-            if (busy) return;
-            if (onesCount >= 20) {
-                showFeedback("Kurabiyeleri kavanoza koyalım!", "🏺");
-                return;
-            }
-            playTone(580, 'sine', 0.09, 0.15);
-            onesCount++;
+function renderVillage() {
+  updateCount();
+  $('villageSub').textContent = `${S.done.length} / ${STAGES.length} ev hazır`;
+  $('houses').innerHTML = STAGES.map((st, i) => {
+    const got = S.done.includes(i);
+    return `<div class="house${got ? '' : ' locked'}">
+      <div class="roof" style="border-bottom-color:${got ? st.color : '#cfd8e3'}"></div>
+      <div class="body">${got ? sticker(st) : '?'}</div>
+    </div>`;
+  }).join('');
+  show('village');
+}
 
-            const cube = document.createElement('div');
-            cube.className = 'one-cube pop-in';
-            cube.title = 'Silmek için dokun';
-            cube.textContent = '🍪';
-            cube.onclick = () => {
-                if (busy) return;
-                playTone(260, 'sine', 0.08, 0.1);
-                cube.remove();
-                onesCount--;
-                updateCounters();
-            };
+$('speak').onclick = () => cur && say(STAGES[cur.i].qs[cur.q].p);
+$('back').onclick = () => { speechSynthesis && speechSynthesis.cancel(); renderMap(); };
+$('cont').onclick = () => S.done.length === STAGES.length ? renderVillage() : renderMap();
+$('toVillage').onclick = renderVillage;
+$('toMap').onclick = renderMap;
+$('reset').onclick = () => { S = { done: [] }; save(); renderMap(); };
 
-            document.getElementById('ones-tray').appendChild(cube);
-            updateCounters();
-        }
-
-        function bundleOnesToTen() {
-            if (busy || onesCount < 10) return;
-            const onesTray = document.getElementById('ones-tray');
-            for (let i = 0; i < 10; i++) {
-                if (onesTray.lastElementChild) onesTray.lastElementChild.remove();
-            }
-            onesCount -= 10;
-            addTen();
-            showFeedback("10 Kurabiye = 1 Kavanoz!", "✨");
-            playSuccessSound();
-            updateCounters();
-        }
-
-        function clearTray(silent = false) {
-            if (busy && !silent) return;
-            if (!silent) playTone(220, 'sine', 0.1, 0.12);
-            document.getElementById('tens-tray').innerHTML = '';
-            document.getElementById('ones-tray').innerHTML = '';
-            tensCount = 0;
-            onesCount = 0;
-            updateCounters();
-        }
-
-
-        function rows0(best, n) { return Math.ceil(n / best.cols); }
-
-        // Kavanozlar ve kurabiyeler her zaman aynı boyutta; sadece ekran boyutuna göre ölçeklenir
-        function fitTray(trayId, kind) {
-            const tray = document.getElementById(trayId);
-            const m = Math.min(window.innerWidth, window.innerHeight);
-            const w = kind === 'jar' ? m * 0.15 : m * 0.105;
-            const h = kind === 'jar' ? w * 1.5 : w;
-            tray.style.gap = (m * 0.02) + 'px';
-            [...tray.children].forEach(el => {
-                el.style.width = w + 'px';
-                el.style.height = h + 'px';
-                if (kind === 'jar') {
-                    el.style.fontSize = (w * 0.18) + 'px';
-                    el.style.marginTop = (w * 0.14) + 'px';
-                } else {
-                    el.style.fontSize = (w * 0.64) + 'px';
-                }
-            });
-        }
-
-        function updateCounters() {
-            fitTray('tens-tray', 'jar');
-            fitTray('ones-tray', 'cube');
-            document.getElementById('tens-count').textContent = tensCount;
-            document.getElementById('ones-count').textContent = onesCount;
-
-            const bundleAlert = document.getElementById('bundle-alert');
-            if (onesCount >= 10) bundleAlert.classList.remove('hidden');
-            else bundleAlert.classList.add('hidden');
-            fitTray('tens-tray', 'jar');
-            fitTray('ones-tray', 'cube');
-        }
-
-        function showFeedback(text, emoji) {
-            const box = document.getElementById('feedback-box');
-            const card = document.getElementById('feedback-card');
-            document.getElementById('feedback-text').textContent = text;
-            document.getElementById('feedback-emoji').textContent = emoji;
-            box.classList.remove('hidden');
-            box.classList.add('flex');
-            card.classList.remove('pop-in');
-            void card.offsetWidth;
-            card.classList.add('pop-in');
-
-            if (feedbackTimeout) clearTimeout(feedbackTimeout);
-            feedbackTimeout = setTimeout(() => {
-                box.classList.add('hidden');
-                box.classList.remove('flex');
-            }, 1800);
-        }
-
-        function checkAnswer() {
-            if (busy) return;
-            const total = tensCount * 10 + onesCount;
-            const bear = document.getElementById('bear-emoji');
-
-            if (total === targetNumber) {
-                busy = true;
-                eatCookies(bear);
-            } else {
-                playGentleError();
-                const targetEl = document.getElementById('target-number');
-                targetEl.classList.remove('shake');
-                void targetEl.offsetWidth;
-                targetEl.classList.add('shake');
-
-                if (total === 0) {
-                    showFeedback("Önce kurabiye koyalım!", "🐻");
-                } else if (total < targetNumber) {
-                    showFeedback("Ayıcık biraz daha istiyor!", "⬆️");
-                } else {
-                    showFeedback("Biraz fazla kurabiye oldu!", "⬇️");
-                }
-            }
-        }
-
-        // Doğru sayıda: ayı ekrana gelir ve kurabiyeleri tek tek yer
-        function eatCookies(bear) {
-            const items = [
-                ...document.getElementById('tens-tray').children,
-                ...document.getElementById('ones-tray').children
-            ];
-            const eater = document.getElementById('eat-bear');
-            const face = document.getElementById('eat-bear-face');
-            eater.classList.remove('hidden');
-            eater.classList.add('flex');
-            bear.textContent = '😋';
-            eater.animate(
-                [{ transform: 'translate(-50%, -50%) scale(0.2)', opacity: 0 },
-                 { transform: 'translate(-50%, -50%) scale(1.08)', opacity: 1, offset: 0.7 },
-                 { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }],
-                { duration: 350, easing: 'ease-out', fill: 'forwards' }
-            );
-
-            const mouth = document.getElementById('bear-mouth');
-            const chomp = () => mouth.animate(
-                [{ transform: 'scaleY(1)' }, { transform: 'scaleY(0.25)' }, { transform: 'scaleY(1)' }],
-                { duration: 260, easing: 'ease-in-out' }
-            );
-            // Kurabiyelerin uçup gideceği nokta: ayının ağzı
-            const er = eater.getBoundingClientRect();
-            const mr = document.getElementById('bear-mouth').getBoundingClientRect();
-            const tx = mr.left + mr.width / 2;
-            const ty = mr.top + mr.height / 2;
-            const sizePx = Math.min(window.innerWidth, window.innerHeight) * 0.07;
-
-            const stagger = 150, flight = 600;
-            items.forEach((el, i) => {
-                const r = el.getBoundingClientRect();
-                const sx = r.left + r.width / 2;
-                const sy = r.top + r.height / 2;
-                el.style.visibility = 'hidden';
-
-                const fly = document.createElement('div');
-                fly.textContent = '🍪';
-                fly.style.cssText = `position:fixed; left:${sx - sizePx / 2}px; top:${sy - sizePx / 2}px; width:${sizePx}px; height:${sizePx}px; font-size:${sizePx}px; line-height:1; text-align:center; z-index:55; pointer-events:none;`;
-                document.body.appendChild(fly);
-
-                const dx = tx - sx, dy = ty - sy;
-                const anim = fly.animate(
-                    [{ transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
-                     { transform: `translate(${dx}px, ${dy}px) scale(0.25) rotate(300deg)`, opacity: 0.2 }],
-                    { duration: flight, delay: i * stagger, easing: 'ease-in', fill: 'both' }
-                );
-                anim.onfinish = () => {
-                    fly.remove();
-                    playCrunch();
-                    chomp();
-                };
-            });
-
-            launchConfetti();
-            playSuccessSound();
-
-            const totalMs = items.length * stagger + flight + 1400;
-            setTimeout(() => {
-                eater.animate(
-                    [{ transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-                     { transform: 'translate(-50%, -50%) scale(0.2)', opacity: 0 }],
-                    { duration: 300, easing: 'ease-in', fill: 'forwards' }
-                ).onfinish = () => {
-                    eater.classList.add('hidden');
-                    eater.classList.remove('flex');
-                };
-                bear.textContent = '🐻';
-                generateTargetNumber();
-                busy = false;
-            }, totalMs);
-        }
-
-        function launchConfetti() {
-            const colors = ['#f59e0b', '#38bdf8', '#10b981', '#f43f5e', '#a855f7'];
-            for (let i = 0; i < 35; i++) {
-                const piece = document.createElement('div');
-                piece.className = 'confetti-piece';
-                piece.style.left = Math.random() * 100 + 'vw';
-                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                piece.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
-                piece.style.animationDelay = (Math.random() * 0.4) + 's';
-                document.body.appendChild(piece);
-                setTimeout(() => piece.remove(), 3500);
-            }
-        }
-
-        window.addEventListener('resize', () => { fitTray('tens-tray', 'jar'); fitTray('ones-tray', 'cube'); });
-        window.onload = function () {
-            document.getElementById('target-number').textContent = targetNumber;
-            updateCounters();
-        };
-    </script>
+renderMap();
+</script>
  </body>
 </html>
