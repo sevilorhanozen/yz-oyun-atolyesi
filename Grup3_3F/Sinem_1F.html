@@ -1,584 +1,1322 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
- <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Aç Ayıcık Kurabiye Dükkanı - Onluk ve Birlik</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Öncesi - Sonrası Sayı Bulma</title>
   <style>
-        #tens-tray, #ones-tray { padding: 2vmin; padding-top: 9vmin; }
-        /* Yerleşim kuralları: Tailwind yüklenmese de tahta tam dolsun */
-        * { box-sizing: border-box; }
-        body { margin: 0; }
-        .w-full { width: 100%; }
-        .flex { display: flex; }
-        .flex-col { flex-direction: column; }
-        .flex-wrap { flex-wrap: wrap; }
-        .flex-1 { flex: 1 1 0%; }
-        .flex-shrink-0 { flex-shrink: 0; }
-        .min-h-0 { min-height: 0; }
-        .grid { display: grid; }
-        .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .grid-cols-\[1fr_auto_1fr\] { grid-template-columns: 1fr auto 1fr; }
-        .items-center { align-items: center; }
-        .justify-center { justify-content: center; }
-        .justify-self-start { justify-self: start; }
-        .content-center { align-content: center; }
-        .relative { position: relative; }
-        .absolute { position: absolute; }
-        .fixed { position: fixed; }
-        .inset-0 { inset: 0; }
-        .left-1\/2 { left: 50%; }
-        .top-1\/2 { top: 50%; }
-        .-translate-x-1\/2 { transform: translateX(-50%); }
-        .hidden { display: none; }
-        .overflow-hidden { overflow: hidden; }
-        .overflow-auto { overflow: auto; }
-        .z-40 { z-index: 40; }
-        .z-50 { z-index: 50; }
-        .pointer-events-none { pointer-events: none; }
-        main { flex: 1 1 0%; min-height: 0; }
+    :root {
+      --bg1: #e0f2fe;
+      --bg2: #fef3c7;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+    }
 
-        html, body { height: 100%; }
-        main { flex: 1 1 0%; min-height: 0; }
-        footer { flex-shrink: 0; }
-        header { flex-shrink: 0; }
-        body {
-            font-family: 'Fredoka', sans-serif;
-            background: linear-gradient(135deg, #fef3c7 0%, #e0f2fe 50%, #fce7f3 100%);
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            padding: 1.5vmin 2vmin;
-            gap: 1.5vmin;
-        }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
 
-        /* Üst bar */
-        .bear-card {
-            display: flex; align-items: center; gap: 1.2vmin;
-            background: rgba(255,255,255,0.92);
-            border: 0.5vmin solid #fcd34d;
-            border-radius: 3vmin;
-            padding: 1vmin 2vmin;
-            box-shadow: 0 0.5vmin 1.5vmin rgba(0,0,0,0.06);
-        }
-        .bear-face { font-size: 7vmin; line-height: 1; display: inline-block; }
-        .bear-title { font-weight: 700; font-size: 3vmin; color: #334155; }
-        .target-box {
-            display: flex; align-items: center; gap: 1.5vmin;
-            background: #fff;
-            border: 0.8vmin solid #fbbf24;
-            border-radius: 4vmin;
-            padding: 1vmin 3.5vmin;
-            box-shadow: 0 1vmin 2.5vmin rgba(0,0,0,0.1);
-        }
-        .target-label { font-weight: 700; font-size: 3.6vmin; color: #475569; letter-spacing: 0.1vmin; text-transform: uppercase; }
-        .target-number { font-weight: 700; font-size: 11vmin; line-height: 1; color: #d97706; }
-        .target-cookie { font-size: 6vmin; line-height: 1; }
-        .icon-btn {
-            font-size: 3.6vmin; background: #fffbeb; color: #d97706;
-            border-radius: 2vmin; padding: 1vmin 1.4vmin; line-height: 1;
-            cursor: pointer;
-        }
-        .icon-btn:hover { background: #fef3c7; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100vh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, var(--bg1) 0%, #f0f9ff 50%, var(--bg2) 100%);
+      color: var(--text);
+    }
 
-        .btn-3d { transition: transform 0.1s ease, box-shadow 0.1s ease; cursor: pointer; }
-        .btn-3d:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.2) !important; }
-        .big-btn {
-            font-size: 3.4vmin; font-weight: 700; line-height: 1;
-            border-width: 0.5vmin; border-style: solid; border-radius: 3vmin;
-            padding: 2vmin 3vmin; white-space: nowrap;
-        }
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100vh;
+      overflow: hidden;
+    }
 
-        /* Onluk kavanoz (10 kurabiye) */
-        .ten-rod {
-            width: 16vmin;
-            height: 24vmin;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: flex-start;
-            border-radius: 4vmin 4vmin 4.5vmin 4.5vmin;
-            border: 0.7vmin solid #0284c7;
-            background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
-            box-shadow: 0 1vmin 0 #0369a1, inset 0 0 2vmin rgba(255,255,255,0.8);
-            cursor: pointer;
-            transition: transform 0.12s ease;
-            position: relative;
-            padding: 1.4vmin 1vmin 1.2vmin 1vmin;
-            margin-top: 3vmin;
-            flex-shrink: 0;
-        }
-        .ten-rod::before {
-            content: '';
-            position: absolute;
-            top: -2.2vmin;
-            width: 11vmin;
-            height: 2.2vmin;
-            background: #f59e0b;
-            border: 0.6vmin solid #b45309;
-            border-radius: 1.2vmin;
-        }
-        .jar-cookies { padding-bottom: 1.2vmin;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            grid-template-rows: repeat(5, 1fr);
-            gap: 0.2vmin 0.6vmin;
-            justify-items: center;
-            align-items: center;
-            width: 100%;
-            flex: 1;
-            min-height: 0;
-            overflow: hidden;
-            padding-top: 0.6vmin;
-        }
-        .jar-cookie { font-size: 1.1em; line-height: 1; }
-        .ten-badge {
-            font-size: 1.1em; font-weight: 700; line-height: 1;
-            background: #0284c7; color: #fff;
-            padding: 0.6vmin 1.6vmin; border-radius: 9999px;
-            box-shadow: 0 0.3vmin 0.6vmin rgba(0,0,0,0.15);
-        }
-        .ten-rod:hover { transform: scale(1.06); }
-        .ten-rod:active { transform: scale(0.92); }
+    /* HEADER */
+    .topbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid rgba(15, 23, 42, 0.08);
+      gap: 12px;
+      z-index: 50;
+    }
 
-        /* Birlik kurabiye */
-        .one-cube {
-            width: 12.5vmin;
-            height: 12.5vmin;
-            border-radius: 9999px;
-            background: linear-gradient(145deg, #fde68a, #f59e0b);
-            border: 0.5vmin solid #b45309;
-            box-shadow: 0 0.9vmin 0 #b45309;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 8vmin;
-            line-height: 1;
-            flex-shrink: 0;
-            transition: transform 0.12s ease;
-        }
-        .one-cube:hover { transform: scale(1.1); }
-        .one-cube:active { transform: scale(0.9); }
+    .brand {
+      font-size: clamp(18px, 2.2vw, 26px);
+      font-weight: 900;
+      color: #1e3a8a;
+      letter-spacing: -0.3px;
+    }
 
-        /* Sepet etiketleri ve sayaçları */
-        .tray-label {
-            position: absolute;
-            top: 1.2vmin; left: 1.2vmin;
-            font-size: 4.8vmin; font-weight: 700; line-height: 1;
-            color: #fff; padding: 1vmin 2.4vmin; border-radius: 2.4vmin;
-            box-shadow: 0 0.5vmin 1vmin rgba(0,0,0,0.15);
-            z-index: 2;
-        }
-        .tray-count {
-            position: absolute;
-            top: 1.2vmin; right: 1.2vmin;
-            font-size: 4.8vmin; font-weight: 700; line-height: 1;
-            color: #fff; padding: 1vmin 2.4vmin; border-radius: 2.4vmin;
-            min-width: 6vmin; text-align: center;
-            box-shadow: 0 0.5vmin 1vmin rgba(0,0,0,0.15);
-            z-index: 2;
-        }
+    .badges {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-        /* Animasyonlar */
-        @keyframes popIn {
-            0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
-            70% { transform: scale(1.12) rotate(4deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0deg); opacity: 1; }
-        }
-        .pop-in { animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .badge {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      font-weight: 800;
+      font-size: clamp(14px, 1.5vw, 18px);
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
 
-        @keyframes pulseGlow {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.06); }
-        }
-        .bundle-glow { animation: pulseGlow 1.1s infinite ease-in-out; }
+    .badge.players {
+      background: #dcfce7;
+      color: #166534;
+    }
 
-        @keyframes confettiFall {
-            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
-        }
-        .confetti-piece {
-            position: fixed; top: -20px; width: 1.2vmin; height: 1.2vmin;
-            border-radius: 0.3vmin; z-index: 60; pointer-events: none;
-            animation: confettiFall linear forwards;
-        }
+    /* MAIN CONTENT */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 12px 16px;
+    }
 
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20%, 60% { transform: translateX(-6px); }
-            40%, 80% { transform: translateX(6px); }
-        }
-        .shake { animation: shake 0.35s ease; }
-    </style>
- </head>
- <body>
-  <!-- ÜST BAR: Ayıcık, hedef sayı -->
-  <header class="w-full grid grid-cols-[1fr_auto_1fr] items-center gap-2 flex-shrink-0">
-   <div class="justify-self-start bear-card">
-    <span id="bear-emoji" class="bear-face transition-transform duration-300">🐻</span> <span class="bear-title">Kurabiye Dükkanı</span>
-   </div>
-   <div class="target-box">
-    <span class="target-label">İSTEK:</span> <span id="target-number" class="target-number">14</span> <span class="target-cookie">🍪</span> <button onclick="generateTargetNumber()" title="Yeni Sipariş" class="icon-btn">🔄</button>
-   </div>
-   <div></div>
-  </header>
-  <!-- Doğru sayıda ekrana gelen ayı -->
-  <div id="eat-bear" class="fixed left-1/2 top-1/2 z-50 hidden flex-col items-center justify-center bg-white border-[0.8vmin] border-emerald-400 rounded-[5vmin] shadow-2xl px-[4vmin] py-[2vmin]" style="transform: translate(-50%, -50%); width: 34vmin;">
-   <svg id="eat-bear-face" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" style="width: 26vmin; height: auto; display: block;">
-    <ellipse cx="44" cy="172" rx="17" ry="32" fill="#8B5A2B" transform="rotate(18 44 172)" /> <ellipse cx="156" cy="172" rx="17" ry="32" fill="#8B5A2B" transform="rotate(-18 156 172)" /> <ellipse cx="100" cy="178" rx="62" ry="56" fill="#8B5A2B" /> <ellipse cx="100" cy="186" rx="36" ry="36" fill="#D9B38C" /> <ellipse cx="72" cy="226" rx="24" ry="13" fill="#6B4520" /> <ellipse cx="128" cy="226" rx="24" ry="13" fill="#6B4520" /> <circle cx="50" cy="50" r="22" fill="#8B5A2B" /> <circle cx="150" cy="50" r="22" fill="#8B5A2B" /> <circle cx="50" cy="52" r="11" fill="#D9B38C" /> <circle cx="150" cy="52" r="11" fill="#D9B38C" /> <circle cx="100" cy="100" r="62" fill="#8B5A2B" /> <ellipse cx="100" cy="124" rx="30" ry="23" fill="#D9B38C" /> <ellipse cx="66" cy="110" rx="9" ry="6" fill="#E8868A" opacity="0.6" /> <ellipse cx="134" cy="110" rx="9" ry="6" fill="#E8868A" opacity="0.6" /> <circle cx="78" cy="90" r="7.5" fill="#2A1A0E" /> <circle cx="122" cy="90" r="7.5" fill="#2A1A0E" /> <circle cx="80.5" cy="87.5" r="2.5" fill="#FFFFFF" /> <circle cx="124.5" cy="87.5" r="2.5" fill="#FFFFFF" /> <ellipse cx="100" cy="114" rx="11" ry="8" fill="#3B2314" /> <ellipse id="bear-mouth" cx="100" cy="138" rx="13" ry="9" fill="#5A2A1A" style="transform-box: fill-box; transform-origin: center;" />
-   </svg>
-   <span class="font-bold text-emerald-700 whitespace-nowrap" style="font-size: 4.4vmin;">Ham hum! Nefis!</span>
+    .screen {
+      display: none;
+      width: 100%;
+      height: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* BOTTOM BAR */
+    .bottombar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: rgba(255, 255, 255, 0.92);
+      border-top: 2px solid rgba(15, 23, 42, 0.08);
+      z-index: 100;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 14px 26px;
+      font-size: clamp(16px, 1.8vw, 22px);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.18);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 130px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-warning { background: var(--accent); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-danger { background: var(--danger); color: #fff; }
+
+    /* LOTTERY SCREEN */
+    .lottery-top {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 8px;
+      z-index: 20;
+    }
+
+    .player-slot {
+      background: #fff;
+      border: 4px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 10px 24px;
+      min-width: 140px;
+      text-align: center;
+      font-size: clamp(20px, 2.5vw, 32px);
+      font-weight: 900;
+      color: #64748b;
+      box-shadow: var(--shadow);
+      transition: all 0.25s ease;
+    }
+
+    .player-slot.filled {
+      border-color: var(--success);
+      color: #166534;
+      background: #dcfce7;
+      transform: scale(1.04);
+    }
+
+    .lottery-status {
+      font-size: clamp(14px, 1.6vw, 18px);
+      font-weight: 800;
+      color: #475569;
+      margin-bottom: 6px;
+      min-height: 24px;
+      text-align: center;
+    }
+
+    .balloon-field {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 1100px;
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      align-content: center;
+      gap: 10px;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .lottery-balloon {
+      width: clamp(58px, 7.2vw, 88px);
+      height: clamp(70px, 8.8vw, 106px);
+      border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(18px, 2.2vw, 28px);
+      font-weight: 900;
+      color: #fff;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+      box-shadow: inset -8px -10px 18px rgba(0,0,0,0.18), inset 6px 6px 14px rgba(255,255,255,0.45), 0 8px 14px rgba(0,0,0,0.12);
+      position: relative;
+      transition: transform 0.2s ease, opacity 0.35s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      z-index: 5;
+      opacity: 1;
+    }
+
+    .lottery-balloon::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      width: 12px;
+      height: 10px;
+      background: inherit;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+
+    /* Highlight during automatic raffle */
+    .lottery-balloon.dimmed {
+      opacity: 0.35;
+      transform: scale(0.92);
+      filter: grayscale(0.4);
+    }
+
+    .lottery-balloon.highlight {
+      transform: scale(1.22);
+      z-index: 30;
+      opacity: 1;
+      filter: none;
+      box-shadow: 0 0 0 5px #fde047, 0 12px 24px rgba(0,0,0,0.28);
+    }
+
+    .lottery-balloon.winner {
+      transform: scale(1.45);
+      z-index: 40;
+      opacity: 1;
+      filter: none;
+      box-shadow: 0 0 0 6px #22c55e, 0 18px 36px rgba(0,0,0,0.32);
+    }
+
+    /* GAME SCREEN - SPLIT OBJECTS BOX */
+    .objects-split {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      max-width: 1320px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .objects-col {
+      background: rgba(255, 255, 255, 0.82);
+      border: 3px solid rgba(37, 99, 235, 0.18);
+      border-radius: 26px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .objects-col.left-col {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .objects-col.right-col {
+      border-color: rgba(22, 163, 74, 0.45);
+    }
+
+    .col-header {
+      flex-shrink: 0;
+      font-size: clamp(14px, 1.5vw, 18px);
+      font-weight: 900;
+      padding: 4px 16px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      letter-spacing: 0.3px;
+    }
+
+    .left-col .col-header {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .right-col .col-header {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .groups-list {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .place-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .section-tag {
+      font-size: clamp(11px, 1.1vw, 13px);
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .section-tag.tens-tag {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .section-tag.ones-tag {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .place-divider {
+      width: 92%;
+      height: 0;
+      border-top: 3px dashed #94a3b8;
+      margin: 4px 0;
+      flex-shrink: 0;
+    }
+
+    .ten-group {
+      display: inline-flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      background: rgba(241, 245, 249, 0.9);
+      border: 2px dashed rgba(100, 116, 139, 0.35);
+      border-radius: 12px;
+      padding: 3px 8px;
+      gap: 3px;
+      max-width: 100%;
+    }
+
+    .ten-group.ones-group {
+      background: rgba(254, 243, 199, 0.65);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .obj-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .cards-row {
+      flex-shrink: 0;
+      width: 100%;
+      max-width: 1050px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1fr;
+      gap: clamp(12px, 2.2vw, 28px);
+      align-items: stretch;
+    }
+
+    .num-card {
+      background: var(--card);
+      border-radius: 28px;
+      min-height: clamp(110px, 20vh, 190px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(48px, 8vw, 100px);
+      font-weight: 900;
+      box-shadow: var(--shadow);
+      border: 6px solid #cbd5e1;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+      cursor: pointer;
+    }
+
+    .num-card:active {
+      transform: scale(0.96);
+    }
+
+    .num-card.hidden-card {
+      background: linear-gradient(145deg, #fef3c7, #fde68a);
+      border-color: #f59e0b;
+      color: #b45309;
+    }
+
+    .num-card.revealed-card {
+      background: linear-gradient(145deg, #dcfce7, #bbf7d0);
+      border-color: #16a34a;
+      color: #14532d;
+    }
+
+    .num-card.center-card {
+      background: linear-gradient(145deg, #2563eb, #1d4ed8);
+      border-color: #93c5fd;
+      color: #ffffff;
+      cursor: default;
+      transform: scale(1.03);
+    }
+
+    /* SURPRISE BALLOONS SCREEN */
+    .surprise-grid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: clamp(18px, 3vw, 40px);
+      width: 100%;
+      max-width: 1100px;
+      z-index: 10;
+    }
+
+    .surprise-balloon {
+      width: clamp(110px, 14vw, 170px);
+      height: clamp(135px, 17vw, 205px);
+      border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(36px, 5vw, 60px);
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+      position: relative;
+      box-shadow: inset -12px -14px 24px rgba(0,0,0,0.2), inset 8px 8px 18px rgba(255,255,255,0.45), 0 12px 24px rgba(0,0,0,0.18);
+      animation: sway 2.8s ease-in-out infinite;
+      transition: transform 0.2s ease, opacity 0.25s ease;
+    }
+
+    .surprise-balloon::after {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      width: 18px;
+      height: 14px;
+      background: inherit;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+
+    .surprise-balloon.popped {
+      transform: scale(1.4);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @keyframes sway {
+      0%, 100% { transform: translateY(0) rotate(-3deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+
+    .task-modal {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      border-radius: 36px;
+      padding: 28px;
+      border: 8px solid #f59e0b;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.24);
+      width: min(90vw, 440px);
+      aspect-ratio: 1 / 1;
+      z-index: 30;
+      animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .task-modal.active {
+      display: flex;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.3); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .task-modal svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* FINAL SCREEN */
+    .giant-balloon {
+      width: clamp(220px, 34vmin, 360px);
+      height: clamp(260px, 40vmin, 420px);
+      border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%;
+      background: radial-gradient(circle at 30% 25%, #fde047, #f97316 45%, #ef4444 90%);
+      box-shadow: inset -18px -22px 40px rgba(0,0,0,0.22), inset 14px 14px 28px rgba(255,255,255,0.5), 0 22px 44px rgba(0,0,0,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(48px, 8vw, 90px);
+      color: #fff;
+      cursor: pointer;
+      position: relative;
+      animation: sway 2.2s ease-in-out infinite;
+    }
+
+    .giant-balloon::after {
+      content: '';
+      position: absolute;
+      bottom: -22px;
+      width: 34px;
+      height: 26px;
+      background: #dc2626;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+
+    .congrats-box {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 20;
+      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .congrats-box.active {
+      display: flex;
+    }
+
+    .congrats-text {
+      font-size: clamp(54px, 11vw, 130px);
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #dc2626;
+      text-shadow: 0 6px 0 #fde047, 0 14px 30px rgba(0,0,0,0.2);
+      margin: 0;
+    }
+
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 200;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">Öncesi - Sonrası Sayı Bulma</div>
+      <div class="badges">
+        <div class="badge players" id="playersBadge" style="display:none;"></div>
+        <div class="badge" id="roundBadge">Tur 1 / 12</div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- 1. LOTTERY SCREEN -->
+      <section class="screen active" id="screenLottery">
+        <div class="lottery-top">
+          <div class="player-slot" id="slot1">?</div>
+          <div class="player-slot" id="slot2">?</div>
+        </div>
+        <div class="lottery-status" id="lotteryStatus">Kura çekmek için "Kura Çek" butonuna basın.</div>
+        <div class="balloon-field" id="balloonField"></div>
+      </section>
+
+      <!-- 2. GAME SCREEN -->
+      <section class="screen" id="screenGame">
+        <div class="objects-split">
+          <div class="objects-col left-col">
+            <div class="col-header">ÖNCESİ (?)</div>
+            <div class="groups-list" id="leftGroups"></div>
+          </div>
+          <div class="objects-col right-col">
+            <div class="col-header">SONRASI (?)</div>
+            <div class="groups-list" id="rightGroups"></div>
+          </div>
+        </div>
+        <div class="cards-row">
+          <div class="num-card hidden-card" id="cardPrev">?</div>
+          <div class="num-card center-card" id="cardCenter">0</div>
+          <div class="num-card hidden-card" id="cardNext">?</div>
+        </div>
+      </section>
+
+      <!-- 3. SURPRISE BALLOONS SCREEN -->
+      <section class="screen" id="screenSurprise">
+        <div class="surprise-grid" id="surpriseGrid"></div>
+        <div class="task-modal" id="taskModal"></div>
+      </section>
+
+      <!-- 4. FINAL SCREEN -->
+      <section class="screen" id="screenFinal">
+        <div class="giant-balloon" id="giantBalloon">★</div>
+        <div class="congrats-box" id="congratsBox">
+          <h1 class="congrats-text">TEBRİKLER</h1>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottombar" id="bottomBar"></footer>
   </div>
-  <!-- GERİ BİLDİRİM: ekranın ortasında büyük kart -->
-  <div id="feedback-box" class="fixed inset-0 z-40 hidden items-center justify-center pointer-events-none p-4">
-   <div id="feedback-card" class="bg-white border-8 border-amber-400 text-slate-800 rounded-[2.5rem] shadow-2xl px-8 py-6 sm:px-12 sm:py-10 flex flex-col items-center gap-3 text-center max-w-[90vw]">
-    <span id="feedback-emoji" class="text-7xl sm:text-9xl leading-none">🐻</span> <span id="feedback-text" class="font-bold text-3xl sm:text-5xl text-slate-800 leading-tight">Biraz daha isterim!</span>
-   </div>
-  </div>
-  <!-- ANA OYUN ALANI -->
-  <main class="w-full flex-1 min-h-0 grid grid-cols-2 gap-[2vmin]">
-   <!-- ONLUK KAVANOZ SEPETİ (SOL - MAVİ) -->
-   <section class="relative bg-white/85 rounded-[3vmin] border-[0.6vmin] border-sky-300 shadow-lg min-h-0 overflow-hidden">
-    <span class="tray-label bg-sky-500">ONLUK</span> <span class="tray-count bg-sky-500" id="tens-count">0</span>
-    <div id="tens-tray" class="absolute inset-0 p-[2vmin] pt-[9vmin] flex flex-wrap items-center justify-center content-center gap-[2.5vmin] overflow-auto"></div>
-   </section>
-   <!-- BİRLİK KURABİYE SEPETİ (SAĞ - SARI) -->
-   <section class="relative bg-white/85 rounded-[3vmin] border-[0.6vmin] border-amber-300 shadow-lg min-h-0 overflow-hidden">
-    <span class="tray-label bg-amber-500 text-white">BİRLİK</span> <span class="tray-count bg-amber-500" id="ones-count">0</span>
-    <div id="ones-tray" class="absolute inset-0 p-[2vmin] pt-[9vmin] flex flex-wrap items-center justify-center content-center gap-[2vmin] overflow-auto"></div>
-   </section>
-  </main>
-  <!-- 10 Birlik = 1 Onluk Birleştirme Butonu -->
-  <div id="bundle-alert" class="w-full text-center hidden flex-shrink-0">
-   <button onclick="bundleOnesToTen()" class="bundle-glow bg-gradient-to-r from-amber-400 to-sky-500 text-white border-[0.6vmin] border-white rounded-full shadow-2xl font-bold inline-flex items-center gap-2 cursor-pointer whitespace-nowrap" style="font-size: 3.4vmin; padding: 1.6vmin 3.4vmin;"> <span>🏺 10 Kurabiye = 1 Kavanoz Yap!</span> </button>
-  </div>
-  <!-- ALT KONTROL BUTONLARI -->
-  <footer class="w-full flex flex-wrap items-center justify-center gap-[2vmin] flex-shrink-0">
-   <button onclick="addTen()" class="btn-3d big-btn bg-sky-500 hover:bg-sky-400 text-white border-sky-700 shadow-[0_0.9vmin_0_#0369a1]"> +1 ONLUK (10) </button> <button onclick="addOne()" class="btn-3d big-btn bg-amber-400 hover:bg-amber-300 text-amber-950 border-amber-600 shadow-[0_0.9vmin_0_#b45309]"> +1 BİRLİK (1) </button> <button onclick="clearTray()" title="Hepsini Sil" class="btn-3d big-btn bg-rose-100 hover:bg-rose-200 text-rose-600 border-rose-300 shadow-[0_0.9vmin_0_#fda4af]"> 🗑️ </button> <button onclick="checkAnswer()" class="btn-3d big-btn bg-emerald-500 hover:bg-emerald-400 text-white border-emerald-700 shadow-[0_0.9vmin_0_#047857]"> 🐻 AYICIĞA VER! </button>
-  </footer>
+
   <script>
-        // --- OYUN DURUMU ---
-        let targetNumber = 14;
-        let tensCount = 0;
-        let onesCount = 0;
-        let feedbackTimeout = null;
-        let busy = false; // ayı yerken tahtaya dokunma
+    const TOTAL_ROUNDS = 12;
+    const CLASS_SIZE = 30;
+    const BALLOON_COLORS = [
+      '#ef4444', '#f97316', '#f59e0b', '#10b981', '#06b6d4',
+      '#3b82f6', '#6366f1', '#8b5cf6', '#ec4899', '#e11d48'
+    ];
+    const OBJECT_THEMES = ['🍪', '🚗', '🍬', '☁️', '⭐', '🌸'];
 
-        // --- BASİT SES EFEKTLERİ (Web Audio API) ---
-        let audioCtx = null;
-        function ensureAudio() {
-            if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) audioCtx = new AudioContext();
-            }
-            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    // Text-free 1st-grade SVG task illustrations
+    const SURPRISE_TASKS = [
+      // 1. Arkadaşınla sarıl (Hug)
+      `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="240" rx="28" fill="#fff7ed"/>
+        <circle cx="120" cy="48" r="22" fill="#fb7185" opacity="0.25"/>
+        <path d="M120 62 C110 48, 96 48, 96 36 C96 26, 110 24, 120 36 C130 24, 144 26, 144 36 C144 48, 130 48, 120 62 Z" fill="#ef4444"/>
+        <circle cx="90" cy="95" r="26" fill="#fed7aa" stroke="#9a3412" stroke-width="5"/>
+        <circle cx="150" cy="95" r="26" fill="#fde68a" stroke="#9a3412" stroke-width="5"/>
+        <circle cx="82" cy="92" r="3.5" fill="#1f2937"/><circle cx="98" cy="92" r="3.5" fill="#1f2937"/>
+        <path d="M80 104 Q90 113 100 104" stroke="#9a3412" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="142" cy="92" r="3.5" fill="#1f2937"/><circle cx="158" cy="92" r="3.5" fill="#1f2937"/>
+        <path d="M140 104 Q150 113 160 104" stroke="#9a3412" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <rect x="64" y="122" width="52" height="72" rx="20" fill="#3b82f6" stroke="#1e3a8a" stroke-width="5"/>
+        <rect x="124" y="122" width="52" height="72" rx="20" fill="#ec4899" stroke="#831843" stroke-width="5"/>
+        <path d="M74 142 Q120 128 166 150" stroke="#fed7aa" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path d="M166 142 Q120 164 74 150" stroke="#fde68a" stroke-width="14" fill="none" stroke-linecap="round"/>
+      </svg>`,
+      // 2. Arkadaşınla el sıkış (Handshake)
+      `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="240" rx="28" fill="#ecfeff"/>
+        <circle cx="72" cy="76" r="24" fill="#fde68a" stroke="#92400e" stroke-width="5"/>
+        <circle cx="168" cy="76" r="24" fill="#fed7aa" stroke="#9a3412" stroke-width="5"/>
+        <path d="M62 82 Q72 90 82 82" stroke="#92400e" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M158 82 Q168 90 178 82" stroke="#9a3412" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <rect x="44" y="102" width="56" height="82" rx="18" fill="#10b981" stroke="#065f46" stroke-width="5"/>
+        <rect x="140" y="102" width="56" height="82" rx="18" fill="#6366f1" stroke="#312e81" stroke-width="5"/>
+        <path d="M84 140 L120 132" stroke="#fde68a" stroke-width="18" stroke-linecap="round"/>
+        <path d="M156 140 L120 132" stroke="#fed7aa" stroke-width="18" stroke-linecap="round"/>
+        <circle cx="120" cy="134" r="18" fill="#fbbf24" stroke="#b45309" stroke-width="5"/>
+        <path d="M110 132 L130 132 M110 140 L130 140" stroke="#92400e" stroke-width="4" stroke-linecap="round"/>
+        <path d="M108 104 L120 92 L132 104" stroke="#0284c7" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>`,
+      // 3. Kendi etrafında dön (Spin around)
+      `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="240" rx="28" fill="#f5f3ff"/>
+        <path d="M52 135 A70 28 0 1 1 188 135" stroke="#8b5cf6" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <polygon points="188,138 172,120 202,120" fill="#8b5cf6"/>
+        <path d="M188 158 A70 28 0 0 1 52 158" stroke="#c4b5fd" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="12 10"/>
+        <circle cx="120" cy="70" r="24" fill="#fde68a" stroke="#92400e" stroke-width="5"/>
+        <path d="M110 76 Q120 84 130 76" stroke="#92400e" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <rect x="94" y="96" width="52" height="62" rx="18" fill="#f59e0b" stroke="#b45309" stroke-width="5"/>
+        <path d="M94 114 L64 96 M146 114 L176 96" stroke="#fde68a" stroke-width="14" stroke-linecap="round"/>
+        <path d="M108 158 L98 194 M132 158 L142 194" stroke="#334155" stroke-width="12" stroke-linecap="round"/>
+      </svg>`,
+      // 4. Gülümseyerek poz ver (Smile & pose)
+      `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="240" rx="28" fill="#fefce8"/>
+        <circle cx="120" cy="120" r="76" fill="#fde047" stroke="#ca8a04" stroke-width="8"/>
+        <circle cx="92" cy="102" r="9" fill="#1f2937"/>
+        <circle cx="148" cy="102" r="9" fill="#1f2937"/>
+        <circle cx="76" cy="128" r="11" fill="#fb7185" opacity="0.55"/>
+        <circle cx="164" cy="128" r="11" fill="#fb7185" opacity="0.55"/>
+        <path d="M84 136 Q120 176 156 136" stroke="#1f2937" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <path d="M188 44 L194 60 L210 66 L194 72 L188 88 L182 72 L166 66 L182 60 Z" fill="#f59e0b"/>
+        <path d="M44 50 L49 62 L61 67 L49 72 L44 84 L39 72 L27 67 L39 62 Z" fill="#ec4899"/>
+      </svg>`,
+      // 5. El çırp (Clap hands)
+      `<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+        <rect width="240" height="240" rx="28" fill="#f0fdf4"/>
+        <path d="M120 34 L120 56 M86 48 L98 66 M154 48 L142 66 M68 82 L88 90 M172 82 L152 90" stroke="#16a34a" stroke-width="8" stroke-linecap="round"/>
+        <g transform="rotate(-18 96 140)">
+          <rect x="74" y="96" width="44" height="74" rx="20" fill="#fde68a" stroke="#b45309" stroke-width="6"/>
+          <rect x="64" y="130" width="22" height="36" rx="11" fill="#fde68a" stroke="#b45309" stroke-width="5"/>
+        </g>
+        <g transform="rotate(18 144 140)">
+          <rect x="122" y="96" width="44" height="74" rx="20" fill="#fed7aa" stroke="#9a3412" stroke-width="6"/>
+          <rect x="154" y="130" width="22" height="36" rx="11" fill="#fed7aa" stroke="#9a3412" stroke-width="5"/>
+        </g>
+        <circle cx="120" cy="112" r="10" fill="#facc15"/>
+      </svg>`
+    ];
+
+    // State
+    let availableStudents = [];
+    let usedTaskIndices = [];
+    let rounds = [];
+    let currentRoundIndex = 0;
+    let currentPhase = 'lottery'; // 'lottery' | 'game' | 'surprise' | 'final'
+    let lotteryBusy = false;
+    let currentPicked = [];
+    let currentTaskShown = false;
+    let audioCtx = null;
+
+    // DOM refs
+    const screenLottery = document.getElementById('screenLottery');
+    const screenGame = document.getElementById('screenGame');
+    const screenSurprise = document.getElementById('screenSurprise');
+    const screenFinal = document.getElementById('screenFinal');
+    const roundBadge = document.getElementById('roundBadge');
+    const playersBadge = document.getElementById('playersBadge');
+    const bottomBar = document.getElementById('bottomBar');
+
+    const slot1 = document.getElementById('slot1');
+    const slot2 = document.getElementById('slot2');
+    const lotteryStatus = document.getElementById('lotteryStatus');
+    const balloonField = document.getElementById('balloonField');
+
+    const leftGroups = document.getElementById('leftGroups');
+    const rightGroups = document.getElementById('rightGroups');
+    const cardPrev = document.getElementById('cardPrev');
+    const cardCenter = document.getElementById('cardCenter');
+    const cardNext = document.getElementById('cardNext');
+
+    const surpriseGrid = document.getElementById('surpriseGrid');
+    const taskModal = document.getElementById('taskModal');
+
+    const giantBalloon = document.getElementById('giantBalloon');
+    const congratsBox = document.getElementById('congratsBox');
+    const confettiCanvas = document.getElementById('confettiCanvas');
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTickSound() {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(640, now);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.05);
+    }
+
+    function playPopSound() {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(90, now + 0.12);
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    }
+
+    function playFlipSound() {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    }
+
+    function playApplauseSound() {
+      ensureAudio();
+      if (!audioCtx) return;
+      const duration = 3.2;
+      const sampleRate = audioCtx.sampleRate;
+      const buffer = audioCtx.createBuffer(1, sampleRate * duration, sampleRate);
+      const data = buffer.getChannelData(0);
+
+      for (let i = 0; i < data.length; i++) {
+        const t = i / sampleRate;
+        const env = Math.min(1, t / 0.15) * Math.max(0, 1 - Math.max(0, t - 2.0) / 1.2);
+        const burst = 0.5 + 0.5 * Math.sin(t * 28) * Math.sin(t * 17);
+        data[i] = (Math.random() * 2 - 1) * env * burst * 0.45;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1400;
+      filter.Q.value = 0.7;
+
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.85;
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start();
+    }
+
+    function launchConfetti() {
+      const ctx = confettiCanvas.getContext('2d');
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const pieces = [];
+      for (let i = 0; i < 160; i++) {
+        pieces.push({
+          x: confettiCanvas.width / 2 + (Math.random() - 0.5) * 140,
+          y: confettiCanvas.height / 2 + (Math.random() - 0.5) * 100,
+          vx: (Math.random() - 0.5) * 18,
+          vy: -Math.random() * 16 - 4,
+          size: Math.random() * 12 + 6,
+          color: BALLOON_COLORS[i % BALLOON_COLORS.length],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.25
+        });
+      }
+      let frame = 0;
+      function draw() {
+        frame++;
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        pieces.forEach(p => {
+          p.vy += 0.35;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        if (frame < 200) {
+          requestAnimationFrame(draw);
+        } else {
+          ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
         }
+      }
+      draw();
+    }
 
-        function playTone(freq, type = 'sine', duration = 0.12, volume = 0.15) {
-            try {
-                ensureAudio();
-                if (!audioCtx) return;
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(volume, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (e) {}
-        }
+    function refillStudentsIfNeeded() {
+      if (availableStudents.length < 2) {
+        availableStudents = Array.from({ length: CLASS_SIZE }, (_, i) => i + 1);
+      }
+    }
 
-        function playSuccessSound() {
-            playTone(523.25, 'triangle', 0.15, 0.2);
-            setTimeout(() => playTone(659.25, 'triangle', 0.15, 0.2), 120);
-            setTimeout(() => playTone(783.99, 'triangle', 0.25, 0.2), 240);
-            setTimeout(() => playTone(1046.50, 'triangle', 0.35, 0.2), 360);
-        }
+    function initGame() {
+      availableStudents = Array.from({ length: CLASS_SIZE }, (_, i) => i + 1);
+      usedTaskIndices = [];
+      rounds = [];
+      const usedNumbers = new Set();
 
-        function playCrunch() {
-            playTone(180, 'square', 0.08, 0.06);
-        }
+      for (let i = 0; i < TOTAL_ROUNDS; i++) {
+        let num;
+        do {
+          num = Math.floor(Math.random() * 99) + 1; // 1..99 so before/after stay in 0..100
+        } while (usedNumbers.has(num));
+        usedNumbers.add(num);
 
-        function playGentleError() {
-            playTone(260, 'sine', 0.18, 0.15);
-            setTimeout(() => playTone(220, 'sine', 0.22, 0.15), 140);
-        }
+        rounds.push({
+          number: num,
+          theme: OBJECT_THEMES[i % OBJECT_THEMES.length],
+          players: [],
+          showPrev: false,
+          showNext: false
+        });
+      }
 
-        // --- OYUN FONKSİYONLARI ---
-        function generateTargetNumber() {
-            // 11 ile 99 arası, onluk ve birlik içeren sayılar
-            let newNum;
-            do {
-                newNum = Math.floor(Math.random() * 89) + 11;
-            } while (newNum === targetNumber || newNum % 10 === 0);
-            targetNumber = newNum;
-            document.getElementById('target-number').textContent = targetNumber;
-            clearTray(true);
-            playTone(440, 'sine', 0.08, 0.1);
-        }
+      currentRoundIndex = 0;
+      currentPhase = 'lottery';
+      currentPicked = [];
+      render();
+    }
 
-        function addTen() {
-            if (busy) return;
-            if (tensCount >= 9) {
-                showFeedback("Çok fazla kavanoz oldu!", "🐻");
-                return;
-            }
-            playTone(340, 'triangle', 0.1, 0.15);
-            tensCount++;
+    function setActiveScreen(screenEl) {
+      [screenLottery, screenGame, screenSurprise, screenFinal].forEach(s => s.classList.remove('active'));
+      screenEl.classList.add('active');
+    }
 
-            const rod = document.createElement('div');
-            rod.className = 'ten-rod pop-in';
-            rod.title = 'Silmek için dokun';
-            rod.innerHTML = `
-                <div class="jar-cookies">
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                    <span class="jar-cookie">🍪</span><span class="jar-cookie">🍪</span>
-                </div>
-            `;
-            rod.onclick = () => {
-                if (busy) return;
-                playTone(260, 'sine', 0.08, 0.1);
-                rod.remove();
-                tensCount--;
-                updateCounters();
-            };
+    function render() {
+      roundBadge.textContent = `Tur ${currentRoundIndex + 1} / ${TOTAL_ROUNDS}`;
+      const round = rounds[currentRoundIndex];
 
-            document.getElementById('tens-tray').appendChild(rod);
-            updateCounters();
-        }
+      if (currentPhase === 'lottery') {
+        playersBadge.style.display = 'none';
+        setActiveScreen(screenLottery);
+        renderLottery();
+        renderBottomBar([
+          { label: 'Kura Çek', cls: 'btn-primary', onClick: runAutomaticRaffle, disabled: lotteryBusy || currentPicked.length >= 2 },
+          { label: 'Kura Sıfırla', cls: 'btn-secondary', onClick: resetCurrentLottery, disabled: currentPicked.length === 0 || lotteryBusy },
+          { label: 'Oyuna Başla', cls: 'btn-success', onClick: startRoundGame, disabled: currentPicked.length < 2 || lotteryBusy }
+        ]);
+      } else if (currentPhase === 'game') {
+        playersBadge.style.display = 'inline-flex';
+        playersBadge.textContent = `${round.players[0] || '?'}  •  ${round.players[1] || '?'}`;
+        setActiveScreen(screenGame);
+        renderGameRound(round);
+        renderBottomBar([
+          { label: 'Geri', cls: 'btn-secondary', onClick: goPrevRound, disabled: currentRoundIndex === 0 },
+          { label: 'Devam Et', cls: 'btn-primary', onClick: goNextFromGame }
+        ]);
+      } else if (currentPhase === 'surprise') {
+        playersBadge.style.display = 'none';
+        setActiveScreen(screenSurprise);
+        renderSurpriseBalloons();
+        renderBottomBar([
+          { label: 'Devam Et', cls: 'btn-primary', onClick: continueAfterSurprise, disabled: !currentTaskShown }
+        ]);
+      } else if (currentPhase === 'final') {
+        playersBadge.style.display = 'none';
+        roundBadge.textContent = `${TOTAL_ROUNDS} / ${TOTAL_ROUNDS}`;
+        setActiveScreen(screenFinal);
+        giantBalloon.style.display = 'flex';
+        congratsBox.classList.remove('active');
+        renderBottomBar([
+          { label: 'Baştan Başla', cls: 'btn-warning', onClick: initGame }
+        ]);
+      }
+    }
 
-        function addOne() {
-            if (busy) return;
-            if (onesCount >= 20) {
-                showFeedback("Kurabiyeleri kavanoza koyalım!", "🏺");
-                return;
-            }
-            playTone(580, 'sine', 0.09, 0.15);
-            onesCount++;
+    function renderBottomBar(buttons) {
+      bottomBar.innerHTML = '';
+      buttons.forEach(cfg => {
+        const b = document.createElement('button');
+        b.className = `btn ${cfg.cls}`;
+        b.textContent = cfg.label;
+        b.disabled = !!cfg.disabled;
+        b.addEventListener('click', cfg.onClick);
+        bottomBar.appendChild(b);
+      });
+    }
 
-            const cube = document.createElement('div');
-            cube.className = 'one-cube pop-in';
-            cube.title = 'Silmek için dokun';
-            cube.textContent = '🍪';
-            cube.onclick = () => {
-                if (busy) return;
-                playTone(260, 'sine', 0.08, 0.1);
-                cube.remove();
-                onesCount--;
-                updateCounters();
-            };
+    function renderLottery() {
+      slot1.textContent = currentPicked[0] ?? '?';
+      slot2.textContent = currentPicked[1] ?? '?';
+      slot1.classList.toggle('filled', currentPicked.length >= 1);
+      slot2.classList.toggle('filled', currentPicked.length >= 2);
 
-            document.getElementById('ones-tray').appendChild(cube);
-            updateCounters();
-        }
+      if (currentPicked.length === 2) {
+        lotteryStatus.textContent = '2 öğrenci seçildi! "Oyuna Başla" butonuna basın.';
+      } else if (currentPicked.length === 1) {
+        lotteryStatus.textContent = '1. öğrenci seçildi! 2. öğrenci çekiliyor...';
+      } else {
+        lotteryStatus.textContent = 'Otomatik çekiliş için "Kura Çek" butonuna basın.';
+      }
 
-        function bundleOnesToTen() {
-            if (busy || onesCount < 10) return;
-            const onesTray = document.getElementById('ones-tray');
-            for (let i = 0; i < 10; i++) {
-                if (onesTray.lastElementChild) onesTray.lastElementChild.remove();
-            }
-            onesCount -= 10;
-            addTen();
-            showFeedback("10 Kurabiye = 1 Kavanoz!", "✨");
-            playSuccessSound();
-            updateCounters();
-        }
+      balloonField.innerHTML = '';
+      refillStudentsIfNeeded();
 
-        function clearTray(silent = false) {
-            if (busy && !silent) return;
-            if (!silent) playTone(220, 'sine', 0.1, 0.12);
-            document.getElementById('tens-tray').innerHTML = '';
-            document.getElementById('ones-tray').innerHTML = '';
-            tensCount = 0;
-            onesCount = 0;
-            updateCounters();
-        }
+      const shuffled = [...availableStudents].sort(() => Math.random() - 0.5);
+      shuffled.forEach((studentNum, idx) => {
+        const b = document.createElement('div');
+        b.className = 'lottery-balloon';
+        b.style.background = BALLOON_COLORS[idx % BALLOON_COLORS.length];
+        b.dataset.num = studentNum;
+        b.textContent = studentNum;
+        balloonField.appendChild(b);
+      });
+    }
 
+    // Automatic raffle picking 2 students sequentially
+    function runAutomaticRaffle() {
+      if (currentPhase !== 'lottery' || lotteryBusy || currentPicked.length >= 2) return;
+      lotteryBusy = true;
+      renderBottomBar([
+        { label: 'Kura Çekiliyor...', cls: 'btn-primary', onClick: () => {}, disabled: true },
+        { label: 'Kura Sıfırla', cls: 'btn-secondary', onClick: resetCurrentLottery, disabled: true },
+        { label: 'Oyuna Başla', cls: 'btn-success', onClick: startRoundGame, disabled: true }
+      ]);
 
-        function rows0(best, n) { return Math.ceil(n / best.cols); }
-
-        // Kavanozlar ve kurabiyeler her zaman aynı boyutta; sadece ekran boyutuna göre ölçeklenir
-        function fitTray(trayId, kind) {
-            const tray = document.getElementById(trayId);
-            const m = Math.min(window.innerWidth, window.innerHeight);
-            const w = kind === 'jar' ? m * 0.15 : m * 0.105;
-            const h = kind === 'jar' ? w * 1.5 : w;
-            tray.style.gap = (m * 0.02) + 'px';
-            [...tray.children].forEach(el => {
-                el.style.width = w + 'px';
-                el.style.height = h + 'px';
-                if (kind === 'jar') {
-                    el.style.fontSize = (w * 0.18) + 'px';
-                    el.style.marginTop = (w * 0.14) + 'px';
-                } else {
-                    el.style.fontSize = (w * 0.64) + 'px';
-                }
+      pickOneStudentAutomatically(() => {
+        if (currentPicked.length < 2) {
+          lotteryStatus.textContent = '1. öğrenci seçildi! Şimdi 2. öğrenci çekiliyor...';
+          setTimeout(() => {
+            pickOneStudentAutomatically(() => {
+              lotteryBusy = false;
+              render();
             });
+          }, 550);
+        } else {
+          lotteryBusy = false;
+          render();
+        }
+      });
+    }
+
+    function pickOneStudentAutomatically(onDone) {
+      const balloons = Array.from(balloonField.querySelectorAll('.lottery-balloon'));
+      if (balloons.length === 0) {
+        onDone();
+        return;
+      }
+
+      const winnerIndex = Math.floor(Math.random() * balloons.length);
+      const winnerEl = balloons[winnerIndex];
+      const winnerNum = Number(winnerEl.dataset.num);
+
+      balloons.forEach(b => b.classList.add('dimmed'));
+
+      let steps = 16;
+      let currentStep = 0;
+      let prevHighlight = null;
+
+      function step() {
+        if (prevHighlight) {
+          prevHighlight.classList.remove('highlight');
+          prevHighlight.classList.add('dimmed');
         }
 
-        function updateCounters() {
-            fitTray('tens-tray', 'jar');
-            fitTray('ones-tray', 'cube');
-            document.getElementById('tens-count').textContent = tensCount;
-            document.getElementById('ones-count').textContent = onesCount;
+        if (currentStep < steps) {
+          const randIdx = Math.floor(Math.random() * balloons.length);
+          const el = balloons[randIdx];
+          el.classList.remove('dimmed');
+          el.classList.add('highlight');
+          prevHighlight = el;
+          playTickSound();
 
-            const bundleAlert = document.getElementById('bundle-alert');
-            if (onesCount >= 10) bundleAlert.classList.remove('hidden');
-            else bundleAlert.classList.add('hidden');
-            fitTray('tens-tray', 'jar');
-            fitTray('ones-tray', 'cube');
+          currentStep++;
+          const delay = 55 + currentStep * 12; // gradually slow down
+          setTimeout(step, delay);
+        } else {
+          // Land on winner
+          winnerEl.classList.remove('dimmed');
+          winnerEl.classList.add('winner');
+          playPopSound();
+
+          setTimeout(() => {
+            currentPicked.push(winnerNum);
+            availableStudents = availableStudents.filter(n => n !== winnerNum);
+
+            slot1.textContent = currentPicked[0] ?? '?';
+            slot2.textContent = currentPicked[1] ?? '?';
+            slot1.classList.toggle('filled', currentPicked.length >= 1);
+            slot2.classList.toggle('filled', currentPicked.length >= 2);
+
+            // Remove winner balloon visually before next pick
+            winnerEl.remove();
+            balloons.forEach(b => b.classList.remove('dimmed', 'highlight', 'winner'));
+            onDone();
+          }, 700);
+        }
+      }
+
+      step();
+    }
+
+    balloonField.addEventListener('click', () => {
+      if (currentPhase !== 'lottery' || lotteryBusy || currentPicked.length >= 2) return;
+      runAutomaticRaffle();
+    });
+
+    function resetCurrentLottery() {
+      if (lotteryBusy) return;
+      currentPicked.forEach(num => {
+        if (!availableStudents.includes(num)) availableStudents.push(num);
+      });
+      currentPicked = [];
+      render();
+    }
+
+    function startRoundGame() {
+      if (currentPicked.length < 2) return;
+      rounds[currentRoundIndex].players = [...currentPicked];
+      currentPhase = 'game';
+      render();
+    }
+
+    // Helper: render count as stacked rows of tens + ones inside a column
+    function fillColumnWithTensAndOnes(container, count, theme) {
+      container.innerHTML = '';
+      const tens = Math.floor(count / 10);
+      const ones = count % 10;
+      const totalRows = tens + (ones > 0 ? 1 : 0);
+
+      // Dynamic sizing so up to 10 rows fit comfortably without scrolling
+      let fontSize = '30px';
+      if (totalRows >= 9) fontSize = '18px';
+      else if (totalRows >= 7) fontSize = '21px';
+      else if (totalRows >= 5) fontSize = '24px';
+      else if (totalRows >= 3) fontSize = '27px';
+
+      if (tens > 0) {
+        const tensSection = document.createElement('div');
+        tensSection.className = 'place-section';
+
+        const tensTag = document.createElement('div');
+        tensTag.className = 'section-tag tens-tag';
+        tensTag.textContent = `ONLUK (${tens})`;
+        tensSection.appendChild(tensTag);
+
+        for (let t = 0; t < tens; t++) {
+          const group = document.createElement('div');
+          group.className = 'ten-group';
+          for (let i = 0; i < 10; i++) {
+            const item = document.createElement('span');
+            item.className = 'obj-item';
+            item.style.fontSize = fontSize;
+            item.textContent = theme;
+            group.appendChild(item);
+          }
+          tensSection.appendChild(group);
         }
 
-        function showFeedback(text, emoji) {
-            const box = document.getElementById('feedback-box');
-            const card = document.getElementById('feedback-card');
-            document.getElementById('feedback-text').textContent = text;
-            document.getElementById('feedback-emoji').textContent = emoji;
-            box.classList.remove('hidden');
-            box.classList.add('flex');
-            card.classList.remove('pop-in');
-            void card.offsetWidth;
-            card.classList.add('pop-in');
+        container.appendChild(tensSection);
+      }
 
-            if (feedbackTimeout) clearTimeout(feedbackTimeout);
-            feedbackTimeout = setTimeout(() => {
-                box.classList.add('hidden');
-                box.classList.remove('flex');
-            }, 1800);
+      if (tens > 0 && ones > 0) {
+        const divider = document.createElement('div');
+        divider.className = 'place-divider';
+        container.appendChild(divider);
+      }
+
+      if (ones > 0) {
+        const onesSection = document.createElement('div');
+        onesSection.className = 'place-section';
+
+        const onesTag = document.createElement('div');
+        onesTag.className = 'section-tag ones-tag';
+        onesTag.textContent = `BİRLİK (${ones})`;
+        onesSection.appendChild(onesTag);
+
+        const group = document.createElement('div');
+        group.className = 'ten-group ones-group';
+        for (let i = 0; i < ones; i++) {
+          const item = document.createElement('span');
+          item.className = 'obj-item';
+          item.style.fontSize = fontSize;
+          item.textContent = theme;
+          group.appendChild(item);
         }
+        onesSection.appendChild(group);
+        container.appendChild(onesSection);
+      }
+    }
 
-        function checkAnswer() {
-            if (busy) return;
-            const total = tensCount * 10 + onesCount;
-            const bear = document.getElementById('bear-emoji');
+    function renderGameRound(round) {
+      const prevCount = round.number - 1;
+      const nextCount = round.number + 1;
 
-            if (total === targetNumber) {
-                busy = true;
-                eatCookies(bear);
-            } else {
-                playGentleError();
-                const targetEl = document.getElementById('target-number');
-                targetEl.classList.remove('shake');
-                void targetEl.offsetWidth;
-                targetEl.classList.add('shake');
+      fillColumnWithTensAndOnes(leftGroups, prevCount, round.theme);
+      fillColumnWithTensAndOnes(rightGroups, nextCount, round.theme);
 
-                if (total === 0) {
-                    showFeedback("Önce kurabiye koyalım!", "🐻");
-                } else if (total < targetNumber) {
-                    showFeedback("Ayıcık biraz daha istiyor!", "⬆️");
-                } else {
-                    showFeedback("Biraz fazla kurabiye oldu!", "⬇️");
-                }
-            }
-        }
+      cardCenter.textContent = round.number;
 
-        // Doğru sayıda: ayı ekrana gelir ve kurabiyeleri tek tek yer
-        function eatCookies(bear) {
-            const items = [
-                ...document.getElementById('tens-tray').children,
-                ...document.getElementById('ones-tray').children
-            ];
-            const eater = document.getElementById('eat-bear');
-            const face = document.getElementById('eat-bear-face');
-            eater.classList.remove('hidden');
-            eater.classList.add('flex');
-            bear.textContent = '😋';
-            eater.animate(
-                [{ transform: 'translate(-50%, -50%) scale(0.2)', opacity: 0 },
-                 { transform: 'translate(-50%, -50%) scale(1.08)', opacity: 1, offset: 0.7 },
-                 { transform: 'translate(-50%, -50%) scale(1)', opacity: 1 }],
-                { duration: 350, easing: 'ease-out', fill: 'forwards' }
-            );
+      cardPrev.textContent = round.showPrev ? prevCount : '?';
+      cardPrev.className = `num-card ${round.showPrev ? 'revealed-card' : 'hidden-card'}`;
 
-            const mouth = document.getElementById('bear-mouth');
-            const chomp = () => mouth.animate(
-                [{ transform: 'scaleY(1)' }, { transform: 'scaleY(0.25)' }, { transform: 'scaleY(1)' }],
-                { duration: 260, easing: 'ease-in-out' }
-            );
-            // Kurabiyelerin uçup gideceği nokta: ayının ağzı
-            const er = eater.getBoundingClientRect();
-            const mr = document.getElementById('bear-mouth').getBoundingClientRect();
-            const tx = mr.left + mr.width / 2;
-            const ty = mr.top + mr.height / 2;
-            const sizePx = Math.min(window.innerWidth, window.innerHeight) * 0.07;
+      cardNext.textContent = round.showNext ? nextCount : '?';
+      cardNext.className = `num-card ${round.showNext ? 'revealed-card' : 'hidden-card'}`;
+    }
 
-            const stagger = 150, flight = 600;
-            items.forEach((el, i) => {
-                const r = el.getBoundingClientRect();
-                const sx = r.left + r.width / 2;
-                const sy = r.top + r.height / 2;
-                el.style.visibility = 'hidden';
+    cardPrev.addEventListener('click', () => {
+      if (currentPhase !== 'game') return;
+      const round = rounds[currentRoundIndex];
+      round.showPrev = !round.showPrev;
+      playFlipSound();
+      renderGameRound(round);
+    });
 
-                const fly = document.createElement('div');
-                fly.textContent = '🍪';
-                fly.style.cssText = `position:fixed; left:${sx - sizePx / 2}px; top:${sy - sizePx / 2}px; width:${sizePx}px; height:${sizePx}px; font-size:${sizePx}px; line-height:1; text-align:center; z-index:55; pointer-events:none;`;
-                document.body.appendChild(fly);
+    cardNext.addEventListener('click', () => {
+      if (currentPhase !== 'game') return;
+      const round = rounds[currentRoundIndex];
+      round.showNext = !round.showNext;
+      playFlipSound();
+      renderGameRound(round);
+    });
 
-                const dx = tx - sx, dy = ty - sy;
-                const anim = fly.animate(
-                    [{ transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
-                     { transform: `translate(${dx}px, ${dy}px) scale(0.25) rotate(300deg)`, opacity: 0.2 }],
-                    { duration: flight, delay: i * stagger, easing: 'ease-in', fill: 'both' }
-                );
-                anim.onfinish = () => {
-                    fly.remove();
-                    playCrunch();
-                    chomp();
-                };
-            });
+    function goPrevRound() {
+      if (currentRoundIndex === 0) return;
+      currentRoundIndex--;
+      currentPhase = 'game';
+      render();
+    }
 
-            launchConfetti();
-            playSuccessSound();
+    function goNextFromGame() {
+      const roundNum = currentRoundIndex + 1;
+      if (roundNum >= TOTAL_ROUNDS) {
+        currentPhase = 'final';
+        render();
+        return;
+      }
 
-            const totalMs = items.length * stagger + flight + 1400;
-            setTimeout(() => {
-                eater.animate(
-                    [{ transform: 'translate(-50%, -50%) scale(1)', opacity: 1 },
-                     { transform: 'translate(-50%, -50%) scale(0.2)', opacity: 0 }],
-                    { duration: 300, easing: 'ease-in', fill: 'forwards' }
-                ).onfinish = () => {
-                    eater.classList.add('hidden');
-                    eater.classList.remove('flex');
-                };
-                bear.textContent = '🐻';
-                generateTargetNumber();
-                busy = false;
-            }, totalMs);
-        }
+      // Every 2 rounds show 5 surprise balloons (after rounds 2, 4, 6, 8, 10)
+      if (roundNum % 2 === 0) {
+        currentTaskShown = false;
+        currentPhase = 'surprise';
+        render();
+        return;
+      }
 
-        function launchConfetti() {
-            const colors = ['#f59e0b', '#38bdf8', '#10b981', '#f43f5e', '#a855f7'];
-            for (let i = 0; i < 35; i++) {
-                const piece = document.createElement('div');
-                piece.className = 'confetti-piece';
-                piece.style.left = Math.random() * 100 + 'vw';
-                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                piece.style.animationDuration = (Math.random() * 1.5 + 1.5) + 's';
-                piece.style.animationDelay = (Math.random() * 0.4) + 's';
-                document.body.appendChild(piece);
-                setTimeout(() => piece.remove(), 3500);
-            }
-        }
+      goToNextRoundLottery();
+    }
 
-        window.addEventListener('resize', () => { fitTray('tens-tray', 'jar'); fitTray('ones-tray', 'cube'); });
-        window.onload = function () {
-            document.getElementById('target-number').textContent = targetNumber;
-            updateCounters();
-        };
-    </script>
- </body>
+    function goToNextRoundLottery() {
+      currentRoundIndex++;
+      const nextRound = rounds[currentRoundIndex];
+      if (nextRound.players.length === 2) {
+        currentPhase = 'game';
+      } else {
+        currentPicked = [];
+        currentPhase = 'lottery';
+      }
+      render();
+    }
+
+    function renderSurpriseBalloons() {
+      surpriseGrid.style.display = 'flex';
+      surpriseGrid.innerHTML = '';
+      taskModal.classList.remove('active');
+      taskModal.innerHTML = '';
+
+      for (let i = 0; i < 5; i++) {
+        const b = document.createElement('div');
+        b.className = 'surprise-balloon';
+        b.style.background = BALLOON_COLORS[(i * 2) % BALLOON_COLORS.length];
+        b.style.animationDelay = `${i * 0.25}s`;
+        b.textContent = '?';
+        b.addEventListener('click', () => popSurpriseBalloon(b));
+        surpriseGrid.appendChild(b);
+      }
+    }
+
+    function popSurpriseBalloon(balloonEl) {
+      if (currentTaskShown) return;
+      currentTaskShown = true;
+      playPopSound();
+      balloonEl.classList.add('popped');
+
+      if (usedTaskIndices.length >= SURPRISE_TASKS.length) {
+        usedTaskIndices = [];
+      }
+      const remaining = SURPRISE_TASKS.map((_, idx) => idx).filter(idx => !usedTaskIndices.includes(idx));
+      const chosenIdx = remaining[Math.floor(Math.random() * remaining.length)];
+      usedTaskIndices.push(chosenIdx);
+
+      setTimeout(() => {
+        surpriseGrid.style.display = 'none';
+        taskModal.innerHTML = SURPRISE_TASKS[chosenIdx];
+        taskModal.classList.add('active');
+        renderBottomBar([
+          { label: 'Devam Et', cls: 'btn-primary', onClick: continueAfterSurprise }
+        ]);
+      }, 260);
+    }
+
+    function continueAfterSurprise() {
+      goToNextRoundLottery();
+    }
+
+    giantBalloon.addEventListener('click', () => {
+      if (currentPhase !== 'final') return;
+      giantBalloon.style.display = 'none';
+      congratsBox.classList.add('active');
+      playPopSound();
+      playApplauseSound();
+      launchConfetti();
+    });
+
+    initGame();
+  </script>
+</body>
 </html>
