@@ -1384,23 +1384,23 @@
     `).join('');
   }
 
-  /* 8 Turluk Oyun Üret: 4 Öncesi, 4 Sonrası (1-20 arası, her turda 4 farklı hayvan) */
+  /* 8 Turluk Oyun Üret: 4 Öncesi, 4 Sonrası (0-100 arası, her turda 4 farklı hayvan) */
   function generateRounds() {
     const types = shuffle(['before', 'before', 'before', 'before', 'after', 'after', 'after', 'after']);
     const result = [];
 
     for (let i = 0; i < 8; i++) {
       const type = types[i];
-      // Öncesi için referans 2-20, sonrası için 1-19
+      // Öncesi için referans 1-100 (cevap 0-99 olur), sonrası için 0-99 (cevap 1-100 olur)
       const refNum = type === 'before'
-        ? Math.floor(Math.random() * 19) + 2
-        : Math.floor(Math.random() * 19) + 1;
+        ? Math.floor(Math.random() * 100) + 1
+        : Math.floor(Math.random() * 100);
       const correctNum = type === 'before' ? refNum - 1 : refNum + 1;
 
-      // 2 çeldirici sayı üret (1-20 aralığında, refNum ve correctNum'dan farklı)
+      // 2 çeldirici sayı üret (0-100 aralığında, refNum ve correctNum'dan farklı)
       const distractors = [];
       const candidates = [correctNum - 2, correctNum - 1, correctNum + 1, correctNum + 2, correctNum + 3, correctNum - 3]
-        .filter(n => n >= 1 && n <= 20 && n !== refNum && n !== correctNum);
+        .filter(n => n >= 0 && n <= 100 && n !== refNum && n !== correctNum);
       const shuffledCand = shuffle([...new Set(candidates)]);
       distractors.push(shuffledCand[0], shuffledCand[1]);
 
