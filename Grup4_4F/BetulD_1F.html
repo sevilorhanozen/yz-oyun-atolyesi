@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cümle Avı: Ç &amp; G</title>
+  <style>
+    :root {
+      --bg: #f4f8fb;
+      --surface: #ffffff;
+      --ink: #172536;
+      --muted: #526478;
+      --border: #d7e2ec;
+      --c-color: #e14d2a;
+      --c-soft: #fff0eb;
+      --g-color: #168a5c;
+      --g-soft: #e9f8f1;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --radius: 18px;
+      --gap: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    /* Mobil / Tablet: normal kaydırılabilir akış */
+    .app {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      gap: var(--gap);
+    }
+
+    /* Akıllı tahta / geniş ekran: 16:9 tek ekran, kaydırmasız, çakışmasız */
+    @media (min-width: 1024px) and (min-height: 640px) {
+      html, body {
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .app {
+        width: 100%;
+        height: 100dvh;
+        padding: 18px 24px;
+        grid-template-rows: auto 1fr auto;
+      }
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #eef4f9;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-weight: 700;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+    }
+
+    button:hover { border-color: #9bb0c4; }
+    button:active { transform: scale(0.98); }
+
+    button.primary {
+      background: #1d4ed8;
+      border-color: #1d4ed8;
+      color: #fff;
+      font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+      padding: 14px 28px;
+    }
+
+    .stage {
+      min-height: 0;
+      display: grid;
+      gap: var(--gap);
+    }
+
+    .start-card, .end-card {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 24px;
+      padding: clamp(20px, 4vw, 40px);
+      display: grid;
+      gap: 20px;
+      align-content: center;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .setup-grid {
+      width: min(760px, 100%);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .setup-box {
+      background: #f8fbfe;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .setup-box label {
+      font-weight: 800;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .seg {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 6px;
+    }
+
+    .seg button {
+      padding: 10px 8px;
+      font-size: 0.98rem;
+    }
+
+    .seg button.active {
+      background: #172536;
+      border-color: #172536;
+      color: #fff;
+    }
+
+    .game-board {
+      min-height: 0;
+      display: grid;
+      gap: var(--gap);
+    }
+
+    @media (min-width: 1024px) and (min-height: 640px) {
+      .game-board {
+        height: 100%;
+        grid-template-rows: auto 1fr;
+      }
+    }
+
+    .prompt-panel {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: clamp(16px, 2.4vw, 28px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      text-align: center;
+    }
+
+    .letter-target {
+      width: clamp(72px, 9vw, 112px);
+      height: clamp(72px, 9vw, 112px);
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: clamp(2.5rem, 5vw, 4.2rem);
+      flex: 0 0 auto;
+    }
+
+    .letter-target.c { background: var(--c-soft); color: var(--c-color); border: 3px solid var(--c-color); }
+    .letter-target.g { background: var(--g-soft); color: var(--g-color); border: 3px solid var(--g-color); }
+
+    .prompt-text {
+      font-weight: 800;
+      font-size: clamp(1.35rem, 2.8vw, 2.45rem);
+      line-height: 1.25;
+      max-width: 28ch;
+    }
+
+    /* Seçenekler: mobilde tek sütun, geniş ekranda 2x2 */
+    .choices {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--gap);
+    }
+
+    @media (min-width: 760px) {
+      .choices {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .choice-btn {
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px 20px;
+      font-size: clamp(1.15rem, 2vw, 1.75rem);
+      line-height: 1.25;
+      border-radius: 20px;
+      border-width: 3px;
+    }
+
+    .choice-btn.correct {
+      background: var(--ok-soft);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+
+    .choice-btn.wrong {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .active-castle-bar {
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 22px;
+      padding: 12px 18px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 16px;
+    }
+
+    @media (max-width: 680px) {
+      .active-castle-bar {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+    }
+
+    .team-meta {
+      display: grid;
+      gap: 6px;
+    }
+
+    .team-name {
+      font-weight: 900;
+      font-size: clamp(1.15rem, 2vw, 1.6rem);
+    }
+
+    .stage-label {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .castle-svg {
+      width: clamp(180px, 26vw, 290px);
+      height: auto;
+      display: block;
+    }
+
+    .next-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      min-height: 52px;
+      align-items: center;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span>Cümle Avı: Ç &amp; G</span>
+      </div>
+      <div class="badges" id="hudBadges">
+        <span class="pill" id="roundPill">Tur: -</span>
+        <span class="pill" id="timerPill">Süre: -</span>
+        <span class="pill" id="modePill">Tür: -</span>
+      </div>
+      <div class="controls">
+        <button type="button" id="muteBtn" aria-label="Sesi aç veya kapat">Ses: Açık</button>
+        <button type="button" id="restartBtn">Başa Dön</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- Giriş Ekranı -->
+      <section class="start-card" id="startScreen">
+        <h1 style="margin:0; font-size:clamp(1.6rem, 3.2vw, 2.5rem);">Takımını Seç ve Başla</h1>
+        <div class="setup-grid">
+          <div class="setup-box">
+            <label>Takım Sayısı</label>
+            <div class="seg" data-group="teams">
+              <button type="button" data-val="2">2</button>
+              <button type="button" data-val="3">3</button>
+              <button type="button" data-val="4" class="active">4</button>
+            </div>
+          </div>
+          <div class="setup-box">
+            <label>Tur Süresi</label>
+            <div class="seg" data-group="duration">
+              <button type="button" data-val="10">10s</button>
+              <button type="button" data-val="15" class="active">15s</button>
+              <button type="button" data-val="20">20s</button>
+              <button type="button" data-val="30">30s</button>
+            </div>
+          </div>
+          <div class="setup-box">
+            <label>Tur Sayısı</label>
+            <div class="seg" data-group="rounds">
+              <button type="button" data-val="8">8</button>
+              <button type="button" data-val="12" class="active">12</button>
+              <button type="button" data-val="16">16</button>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="primary" id="startBtn">Başla</button>
+      </section>
+
+      <!-- Oyun Ekranı -->
+      <section class="game-board hidden" id="gameScreen">
+        <div class="prompt-panel" id="promptPanel"></div>
+        <div class="choices" id="choicesGrid"></div>
+        <div class="next-row">
+          <button type="button" class="primary hidden" id="nextBtn">Sonraki Tur (Space)</button>
+        </div>
+      </section>
+
+      <!-- Bitiş Ekranı -->
+      <section class="end-card hidden" id="endScreen">
+        <h2 style="margin:0; font-size:clamp(1.6rem, 3vw, 2.3rem);">Şatolar Tamamlandı</h2>
+        <div id="finalSummary" class="setup-grid"></div>
+        <button type="button" class="primary" id="playAgainBtn">Yeni Yarışma</button>
+      </section>
+    </main>
+
+    <!-- Sadece Sırası Gelen Takımın Şatosu -->
+    <footer class="active-castle-bar hidden" id="castleBar">
+      <div class="team-meta">
+        <div class="team-name" id="activeTeamName">Takım 1</div>
+        <div class="stage-label" id="activeStageLabel">Aşama 0 / 5 — Boş Çimen</div>
+      </div>
+      <svg class="castle-svg" id="castleSvg" viewBox="0 0 320 150" aria-hidden="true"></svg>
+    </footer>
+  </div>
+
+  <script>
+    const RAW_ITEMS = [
+      // Cümleler (64)
+      "Çınar çilek topladı.", "Güneş gölde parladı.", "Çocuklar bahçede koştu.", "Gemi limana yanaştı.",
+      "Çiçekler açtı.", "Gökyüzü masmavi oldu.", "Çanta masada durdu.", "Gözlükler kutuya girdi.",
+      "Çoraplar kurudu.", "Gitar çalındı.", "Çay bardağı doldu.", "Gölge uzadı.",
+      "Çekiçle çivi çaktı.", "Gaga taşıdı.", "Çoban koyun saydı.", "Gelin çiçek aldı.",
+      "Çorba sıcak oldu.", "Gemi dalgaları geçti.", "Çiftçi tarla sürdü.", "Gözler parladı.",
+      "Çalıda kuş öttü.", "Güneş bulutu deldi.", "Çıtır simit aldık.", "Gül yaprağı düştü.",
+      "Çizgi düz oldu.", "Gaga suya değdi.", "Çadır kuruldu.", "Göl kıyısı serindi.",
+      "Çivi duvara girdi.", "Göz kırptı.", "Çilekli pasta yedik.", "Gemi düdük çaldı.",
+      "Çınar ve Gizem koştu.", "Güneşli çarşı kalabalıktı.", "Çocuklar gölde yüzdü.", "Gözlükçü çanta aldı.",
+      "Çiftlikte güvercin uçtu.", "Geceleri çiğ düştü.", "Çiçekçi güller dizdi.", "Gitarcı şarkı söyledi.",
+      "Çam ağacı gölge verdi.", "Gülümseyen çocuk baktı.", "Çorap ve gömlek kurudu.", "Göl kenarında çadır kurduk.",
+      "Ali topu attı.", "Ayşe kitap okudu.", "Efe süt içti.", "Mert kalem aldı.",
+      "Selin ip atladı.", "Deniz resim yaptı.", "Kedi süt sevdi.", "Kuş dalda uyudu.",
+      "Masa temizlendi.", "Kapı açıldı.", "Kitaplık doldu.", "Defter kapandı.",
+      "Su soğudu.", "Ekmek pişti.", "Süt şişesi doldu.", "Bulut geçti.",
+      "Yavaşça yürüdü.", "Çabuk koştu.", "Gözlerini ovuşturdu.", "Çiçekleri suladı.",
+
+      // Kelimeler (72)
+      "çilek", "çanta", "çorap", "çay", "çekiç", "çoban", "çorba", "çiftçi",
+      "çalı", "çizgi", "çadır", "çivi", "çam", "çatal", "çınar", "çocuk",
+      "çöp", "çukur", "çevre", "çoraplık", "çimen", "çerçeve", "çerez", "çivi",
+      "gemi", "güneş", "göz", "göl", "gitar", "gaga", "gül", "gölge",
+      "gözlük", "güvercin", "gemiş", "gün", "gemi", "görev", "gölcük", "gözcü",
+      "çiğdem", "göçmen", "çalgı", "gözlükçü", "çaylık", "gölet", "çizme", "gaga",
+      "masa", "kalem", "kitap", "defter", "süt", "ekmek", "su", "kapı",
+      "pencere", "araba", "balık", "kuş", "elma", "armut", "kedi", "köpek",
+      "yavaşça", "hızlı", "sessiz", "temiz", "sıcak", "soğuk", "tatlı", "tuzlu"
+    ];
+
+    const TR_LOWER = (s) => s.toLocaleLowerCase("tr-TR");
+    const hasC = (s) => TR_LOWER(s).includes("ç");
+    const hasG = (s) => TR_LOWER(s).includes("g");
+
+    const POOL = RAW_ITEMS.map((text) => ({
+      text,
+      c: hasC(text),
+      g: hasG(text)
+    }));
+
+    const TEAM_COLORS = ["#e11d48", "#2563eb", "#d97706", "#059669"];
+    const STAGE_NAMES = [
+      "Boş Çimen",
+      "Taş Temel",
+      "Ahşap Kulübe",
+      "Renkli Çatılı Ev",
+      "Çift Kuleli Kale",
+      "Gökkuşağı Şatosu"
+    ];
+
+    const state = {
+      teams: 4,
+      duration: 15,
+      rounds: 12,
+      roundIndex: 0,
+      teamStages: [],
+      currentQuestion: null,
+      answered: false,
+      timeLeft: 15,
+      timerId: null,
+      muted: false
+    };
+
+    // Web Audio API (konuşmasız efektler)
+    let audioCtx = null;
+    function playTone(kind) {
+      if (state.muted) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      const now = audioCtx.currentTime;
+      const notes = kind === "ok" ? [523.25, 659.25, 783.99] : kind === "warn" ? [240, 190] : [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = kind === "warn" ? "triangle" : "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.08);
+        gain.gain.setValueAtTime(0.001, now + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.12, now + i * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.08 + 0.25);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now + i * 0.08);
+        osc.stop(now + i * 0.08 + 0.26);
+      });
+    }
+
+    function pickRandom(arr, count) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, count);
+    }
+
+    function buildQuestion(roundIdx) {
+      const type = roundIdx % 2 === 0 ? "letterToText" : "textToLetter";
+      if (type === "letterToText") {
+        const target = Math.random() < 0.5 ? "C" : "G";
+        const matches = POOL.filter((item) => (target === "C" ? item.c : item.g));
+        const distractors = POOL.filter((item) => (target === "C" ? !item.c : !item.g));
+        const correct = pickRandom(matches, 1)[0];
+        const options = pickRandom([correct, ...pickRandom(distractors, 3)], 4);
+        return { type, target, correctText: correct.text, options: options.map((o) => o.text) };
+      } else {
+        const item = pickRandom(POOL, 1)[0];
+        let answer = "Hiçbiri";
+        if (item.c && item.g) answer = "İkisi de";
+        else if (item.c) answer = "Ç";
+        else if (item.g) answer = "G";
+        return {
+          type,
+          text: item.text,
+          answer,
+          options: ["Ç", "G", "İkisi de", "Hiçbiri"]
+        };
+      }
+    }
+
+    function renderCastle(stage, color) {
+      const svg = document.getElementById("castleSvg");
+      let parts = `<rect x="0" y="114" width="320" height="36" rx="10" fill="#bbf7d0" />`;
+      if (stage >= 1) parts += `<rect x="75" y="96" width="170" height="20" rx="6" fill="#94a3b8" />`;
+      if (stage >= 2) parts += `<polygon points="160,44 92,98 228,98" fill="${color}" />`;
+      if (stage >= 3) parts += `<rect x="108" y="68" width="104" height="34" rx="6" fill="#fef3c7" stroke="#475569" stroke-width="3" />`;
+      if (stage >= 4) {
+        parts += `<rect x="64" y="54" width="34" height="48" rx="4" fill="#cbd5e1" />`;
+        parts += `<rect x="222" y="54" width="34" height="48" rx="4" fill="#cbd5e1" />`;
+        parts += `<polygon points="81,34 62,54 100,54" fill="${color}" />`;
+        parts += `<polygon points="239,34 220,54 258,54" fill="${color}" />`;
+      }
+      if (stage >= 5) {
+        parts = `
+          <path d="M 40 120 A 120 95 0 0 1 280 120" fill="none" stroke="#ef4444" stroke-width="8" />
+          <path d="M 52 120 A 108 83 0 0 1 268 120" fill="none" stroke="#f59e0b" stroke-width="8" />
+          <path d="M 64 120 A 96 71 0 0 1 256 120" fill="none" stroke="#22c55e" stroke-width="8" />
+          <path d="M 76 120 A 84 59 0 0 1 244 120" fill="none" stroke="#3b82f6" stroke-width="8" />
+          ${parts}
+        `;
+      }
+      svg.innerHTML = parts;
+    }
+
+    function updateHUD() {
+      const teamIdx = state.roundIndex % state.teams;
+      document.getElementById("roundPill").textContent = `Tur: ${Math.min(state.roundIndex + 1, state.rounds)}/${state.rounds}`;
+      document.getElementById("timerPill").textContent = `Süre: ${state.timeLeft}s`;
+      const q = state.currentQuestion;
+      document.getElementById("modePill").textContent = q ? (q.type === "letterToText" ? "Harf → Cümle" : "Cümle → Harf") : "Hazır";
+
+      const stage = state.teamStages[teamIdx] || 0;
+      const color = TEAM_COLORS[teamIdx % TEAM_COLORS.length];
+      document.getElementById("activeTeamName").textContent = `Takım ${teamIdx + 1}`;
+      document.getElementById("activeTeamName").style.color = color;
+      document.getElementById("activeStageLabel").textContent = `Aşama ${stage} / 5 — ${STAGE_NAMES[stage]}`;
+      renderCastle(stage, color);
+    }
+
+    function startTimer() {
+      clearInterval(state.timerId);
+      state.timeLeft = state.duration;
+      updateHUD();
+      state.timerId = setInterval(() => {
+        state.timeLeft -= 1;
+        document.getElementById("timerPill").textContent = `Süre: ${state.timeLeft}s`;
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerId);
+          state.answered = true;
+          playTone("warn");
+          document.getElementById("nextBtn").classList.remove("hidden");
+        }
+      }, 1000);
+    }
+
+    function renderRound() {
+      state.answered = false;
+      document.getElementById("nextBtn").classList.add("hidden");
+      const q = buildQuestion(state.roundIndex);
+      state.currentQuestion = q;
+      updateHUD();
+
+      const panel = document.getElementById("promptPanel");
+      const grid = document.getElementById("choicesGrid");
+      grid.innerHTML = "";
+
+      if (q.type === "letterToText") {
+        const cls = q.target === "C" ? "c" : "g";
+        const label = q.target === "C" ? "Ç" : "G";
+        panel.innerHTML = `
+          <div class="letter-target ${cls}">${label}</div>
+          <div class="prompt-text">"${label}" harfi hangi kartta var?</div>
+        `;
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => handleAnswer(btn, opt === q.correctText, idx));
+          grid.appendChild(btn);
+        });
+      } else {
+        panel.innerHTML = `<div class="prompt-text">${q.text}</div>`;
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-btn";
+          btn.textContent = opt;
+          btn.addEventListener("click", () => handleAnswer(btn, opt === q.answer, idx));
+          grid.appendChild(btn);
+        });
+      }
+
+      startTimer();
+    }
+
+    function handleAnswer(btn, isCorrect) {
+      if (state.answered) return;
+      state.answered = true;
+      clearInterval(state.timerId);
+
+      const teamIdx = state.roundIndex % state.teams;
+      if (isCorrect) {
+        btn.classList.add("correct");
+        state.teamStages[teamIdx] = Math.min(5, state.teamStages[teamIdx] + 1);
+        playTone("ok");
+      } else {
+        btn.classList.add("wrong");
+        playTone("warn");
+      }
+      updateHUD();
+      document.getElementById("nextBtn").classList.remove("hidden");
+    }
+
+    function finishGame() {
+      clearInterval(state.timerId);
+      playTone("end");
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("castleBar").classList.add("hidden");
+      document.getElementById("endScreen").classList.remove("hidden");
+
+      const summary = document.getElementById("finalSummary");
+      summary.innerHTML = "";
+      for (let i = 0; i < state.teams; i++) {
+        const st = state.teamStages[i];
+        const card = document.createElement("div");
+        card.className = "setup-box";
+        card.innerHTML = `
+          <div style="font-weight:900; color:${TEAM_COLORS[i]}; font-size:1.2rem;">Takım ${i + 1}</div>
+          <div style="font-weight:700;">Aşama ${st} / 5</div>
+          <div style="color:var(--muted);">${STAGE_NAMES[st]}</div>
+        `;
+        summary.appendChild(card);
+      }
+    }
+
+    function startGame() {
+      state.teamStages = Array.from({ length: state.teams }, () => 0);
+      state.roundIndex = 0;
+      document.getElementById("startScreen").classList.add("hidden");
+      document.getElementById("endScreen").classList.add("hidden");
+      document.getElementById("gameScreen").classList.remove("hidden");
+      document.getElementById("castleBar").classList.remove("hidden");
+      renderRound();
+    }
+
+    document.querySelectorAll(".seg").forEach((seg) => {
+      const group = seg.dataset.group;
+      seg.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          seg.querySelectorAll("button").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          state[group] = Number(btn.dataset.val);
+        });
+      });
+    });
+
+    document.getElementById("startBtn").addEventListener("click", startGame);
+    document.getElementById("playAgainBtn").addEventListener("click", startGame);
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      clearInterval(state.timerId);
+      document.getElementById("gameScreen").classList.add("hidden");
+      document.getElementById("endScreen").classList.add("hidden");
+      document.getElementById("castleBar").classList.add("hidden");
+      document.getElementById("startScreen").classList.remove("hidden");
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      state.roundIndex += 1;
+      if (state.roundIndex >= state.rounds) finishGame();
+      else renderRound();
+    });
+
+    document.getElementById("muteBtn").addEventListener("click", (e) => {
+      state.muted = !state.muted;
+      e.target.textContent = state.muted ? "Ses: Kapalı" : "Ses: Açık";
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (document.getElementById("gameScreen").classList.contains("hidden")) return;
+      if (["1", "2", "3", "4"].includes(e.key)) {
+        const btns = document.querySelectorAll("#choicesGrid .choice-btn");
+        const target = btns[Number(e.key) - 1];
+        if (target) target.click();
+      } else if (e.code === "Space") {
+        const nextBtn = document.getElementById("nextBtn");
+        if (!nextBtn.classList.contains("hidden")) {
+          e.preventDefault();
+          nextBtn.click();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
