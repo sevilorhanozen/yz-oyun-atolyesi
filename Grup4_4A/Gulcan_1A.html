@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>B ve D Harf Oyunu - Akıllı Tahta</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Fredoka', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            background: linear-gradient(90deg, #e0f2fe 0%, #bae6fd 49.5%, #fbbf24 49.5%, #fbbf24 50.5%, #fed7aa 50.5%, #ffedd5 100%);
+            overflow-x: hidden;
+        }
+        .game-card {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, opacity 0.3s ease;
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12), 0 8px 15px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+        }
+        .game-card:active {
+            transform: scale(0.92) translateY(4px);
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px) rotate(-3deg); }
+            40%, 80% { transform: translateX(8px) rotate(3deg); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+            border-color: #ef4444 !important;
+            background-color: #fee2e2 !important;
+        }
+        @keyframes pop-in {
+            0% { transform: scale(0.7); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in {
+            animation: pop-in 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        @keyframes collect {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0) translateY(60px); opacity: 0; }
+        }
+        .animate-collect {
+            animation: collect 0.35s ease-in forwards;
+            pointer-events: none;
+        }
+        @keyframes basket-bounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.12); }
+        }
+        .basket-bounce {
+            animation: basket-bounce 0.35s ease;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between min-h-dvh">
+
+    <!-- GİRİŞ EKRANI -->
+    <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/25 backdrop-blur-sm">
+        <div class="bg-white rounded-[2.5rem] border-8 border-amber-400 shadow-2xl p-6 sm:p-10 max-w-2xl w-full flex flex-col items-center gap-6 animate-pop-in text-center">
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-800">B ve D Harf Oyunu</h1>
+            <div class="w-full flex items-center justify-center gap-4 sm:gap-8">
+                <div class="flex-1 bg-gradient-to-b from-blue-500 to-blue-600 text-white rounded-3xl p-4 sm:p-6 border-4 border-white shadow-xl flex flex-col items-center gap-2">
+                    <span class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white text-blue-600 font-extrabold text-4xl sm:text-5xl flex items-center justify-center">B</span>
+                    <span class="text-lg sm:text-2xl font-extrabold">MAVİ TAKIM</span>
+                </div>
+                <span class="text-2xl sm:text-4xl font-extrabold text-amber-500">VS</span>
+                <div class="flex-1 bg-gradient-to-b from-amber-400 to-yellow-500 text-slate-900 rounded-3xl p-4 sm:p-6 border-4 border-white shadow-xl flex flex-col items-center gap-2">
+                    <span class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white text-amber-600 font-extrabold text-4xl sm:text-5xl flex items-center justify-center">D</span>
+                    <span class="text-lg sm:text-2xl font-extrabold">SARI TAKIM</span>
+                </div>
+            </div>
+            <button id="start-game-btn" type="button" class="bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-2xl sm:text-3xl px-12 py-4 rounded-full border-4 border-white shadow-xl active:scale-95 transition flex items-center gap-3">
+                <span>▶️</span>
+                <span>BAŞLAT</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ÜST BAR -->
+    <header class="w-full px-3 pt-2 pb-1 flex items-center justify-between gap-2 z-20">
+        <div class="bg-white/95 border-2 border-blue-400 rounded-2xl px-3 py-1 shadow-md flex items-center gap-2">
+            <span class="w-8 h-8 rounded-full bg-blue-500 text-white font-bold flex items-center justify-center text-lg">B</span>
+            <div class="leading-tight">
+                <div class="text-[11px] font-bold text-blue-600 uppercase">B Toplam</div>
+                <div id="total-score-b" class="text-xl font-bold text-blue-800">0</div>
+            </div>
+        </div>
+
+        <div class="bg-slate-900 text-white border-2 border-sky-300 rounded-full px-3 py-1 shadow-lg flex items-center gap-2">
+            <span id="timer-display" class="text-lg md:text-2xl font-extrabold tabular-nums">00:00</span>
+            <button id="timer-toggle-btn" type="button" class="bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-full">BAŞLAT</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <button id="fullscreen-toggle" type="button" title="Tam Ekran" class="bg-slate-700 hover:bg-slate-800 text-white font-bold px-2.5 py-1.5 rounded-2xl shadow-md border-2 border-white">
+                <span id="fullscreen-icon" class="text-base">⛶</span>
+            </button>
+            <button id="sound-toggle" type="button" title="Ses" class="bg-orange-500 hover:bg-orange-600 text-white font-bold px-2.5 py-1.5 rounded-2xl shadow-md border-2 border-white">
+                <span id="sound-icon" class="text-base">🔊</span>
+            </button>
+            <div class="bg-white/95 border-2 border-orange-400 rounded-2xl px-3 py-1 shadow-md flex items-center gap-2">
+                <div class="leading-tight text-right">
+                    <div class="text-[11px] font-bold text-orange-600 uppercase">D Toplam</div>
+                    <div id="total-score-d" class="text-xl font-bold text-orange-800">0</div>
+                </div>
+                <span class="w-8 h-8 rounded-full bg-orange-500 text-white font-bold flex items-center justify-center text-lg">D</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA OYUN ALANI -->
+    <main class="flex-1 w-full flex items-stretch justify-between px-2 md:px-4 py-1">
+        <section class="w-[48%] flex flex-col justify-between items-center py-1 pr-1">
+            <div id="title-b" class="bg-gradient-to-r from-blue-600 to-blue-400 text-white font-extrabold px-4 py-1 rounded-2xl shadow-md border-2 border-white flex items-center gap-1.5 text-base md:text-2xl mb-1">
+                <span class="text-yellow-300">⭐</span>
+                <span id="title-text-b">D Harfi Geçenler</span>
+            </div>
+            <div id="grid-b" class="w-full flex-1 grid grid-cols-3 gap-1.5 md:gap-3 content-center max-w-[540px]"></div>
+            <div id="basket-b" class="mt-2 flex flex-col items-center">
+                <div id="basket-items-b" class="flex flex-wrap justify-center items-end gap-0.5 min-h-[28px] -mb-3 z-10 px-2 max-w-[160px]"></div>
+                <div class="text-5xl md:text-6xl leading-none">🧺</div>
+                <div class="bg-blue-600 text-white font-extrabold px-5 py-1 rounded-full border-2 border-white shadow-md -mt-3 text-sm md:text-base">B SEPETİ</div>
+            </div>
+        </section>
+
+        <section class="w-[48%] flex flex-col justify-between items-center py-1 pl-1">
+            <div id="title-d" class="bg-gradient-to-l from-orange-600 to-orange-400 text-white font-extrabold px-4 py-1 rounded-2xl shadow-md border-2 border-white flex items-center gap-1.5 text-base md:text-2xl mb-1">
+                <span id="title-text-d">D Harfi Geçenler</span>
+                <span class="text-yellow-200">⭐</span>
+            </div>
+            <div id="grid-d" class="w-full flex-1 grid grid-cols-3 gap-1.5 md:gap-3 content-center max-w-[540px]"></div>
+            <div id="basket-d" class="mt-2 flex flex-col items-center">
+                <div id="basket-items-d" class="flex flex-wrap justify-center items-end gap-0.5 min-h-[28px] -mb-3 z-10 px-2 max-w-[160px]"></div>
+                <div class="text-5xl md:text-6xl leading-none">🧺</div>
+                <div class="bg-orange-600 text-white font-extrabold px-5 py-1 rounded-full border-2 border-white shadow-md -mt-3 text-sm md:text-base">D SEPETİ</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ALT BAR -->
+    <footer class="w-full bg-white/95 border-t-4 border-amber-400 px-4 py-2 flex items-center justify-between z-20">
+        <button id="prev-round-btn" type="button" class="bg-slate-600 hover:bg-slate-700 disabled:opacity-40 text-white font-bold px-6 py-2 rounded-2xl shadow-md border-2 border-white flex items-center gap-2">
+            <span>⬅️</span><span>Geri</span>
+        </button>
+        <button id="next-round-btn" type="button" class="bg-emerald-500 hover:bg-emerald-600 disabled:opacity-40 text-white font-bold px-6 py-2 rounded-2xl shadow-md border-2 border-white flex items-center gap-2">
+            <span>İleri</span><span>➡️</span>
+        </button>
+    </footer>
+
+    <script>
+        const TOTAL_ROUNDS = 18;
+        const TARGET_PER_ROUND = 6;
+
+        let currentRound = 1;
+        let roundScoreB = 0;
+        let roundScoreD = 0;
+        let totalScoreB = 0;
+        let totalScoreD = 0;
+
+        let timerSeconds = 0;
+        let timerInterval = null;
+        let isTimerRunning = false;
+        let soundEnabled = true;
+
+        const B_WORDS = [
+            { word: 'Balık', emoji: '🐟' }, { word: 'Balon', emoji: '🎈' }, { word: 'Biber', emoji: '🫑' },
+            { word: 'Bal', emoji: '🍯' }, { word: 'Bisiklet', emoji: '🚲' }, { word: 'Bardak', emoji: '🥤' },
+            { word: 'Bebek', emoji: '👶' }, { word: 'Bayrak', emoji: '🚩' }, { word: 'Böcek', emoji: '🐞' },
+            { word: 'Bavul', emoji: '🧳' }, { word: 'Buz', emoji: '🧊' }, { word: 'Burun', emoji: '👃' },
+            { word: 'Bıçak', emoji: '🔪' }, { word: 'Bilet', emoji: '🎫' }, { word: 'Bisküvi', emoji: '🍪' },
+            { word: 'Brokoli', emoji: '🥦' }, { word: 'Büyüteç', emoji: '🔍' }, { word: 'Boya', emoji: '🎨' },
+            { word: 'Bulut', emoji: '☁️' }, { word: 'Bomba', emoji: '💣' }, { word: 'Börek', emoji: '🥐' },
+            { word: 'Bilezik', emoji: '💍' }, { word: 'Boğa', emoji: '🐂' }, { word: 'Baykuş', emoji: '🦉' }
+        ];
+
+        const D_WORDS = [
+            { word: 'Domates', emoji: '🍅' }, { word: 'Dondurma', emoji: '🍦' }, { word: 'Davul', emoji: '🥁' },
+            { word: 'Dinozor', emoji: '🦖' }, { word: 'Düdük', emoji: '📯' }, { word: 'Diş', emoji: '🦷' },
+            { word: 'Defter', emoji: '📓' }, { word: 'Deniz', emoji: '🌊' }, { word: 'Deve', emoji: '🐫' },
+            { word: 'Düğme', emoji: '🔘' }, { word: 'Daire', emoji: '⭕' }, { word: 'Duman', emoji: '💨' },
+            { word: 'Dalga', emoji: '🌊' }, { word: 'Dürbün', emoji: '🔭' }, { word: 'Dolap', emoji: '🗄️' },
+            { word: 'Domuz', emoji: '🐷' }, { word: 'Dedektif', emoji: '🕵️' }, { word: 'Dans', emoji: '💃' },
+            { word: 'Dünya', emoji: '🌍' }, { word: 'Dere', emoji: '🏞️' }, { word: 'Doktor', emoji: '👨‍⚕️' },
+            { word: 'Dalgıç', emoji: '🤿' }, { word: 'Damla', emoji: '💧' }, { word: 'Dantel', emoji: '🕸️' }
+        ];
+
+        const OTHER_WORDS = [
+            { word: 'Elma', emoji: '🍎' }, { word: 'Kiraz', emoji: '🍒' }, { word: 'Kedi', emoji: '🐱' },
+            { word: 'Köpek', emoji: '🐶' }, { word: 'Araba', emoji: '🚗' }, { word: 'Güneş', emoji: '☀️' },
+            { word: 'Yıldız', emoji: '⭐' }, { word: 'Çiçek', emoji: '🌸' }, { word: 'Ağaç', emoji: '🌳' },
+            { word: 'Limon', emoji: '🍋' }, { word: 'Portakal', emoji: '🍊' }, { word: 'Çilek', emoji: '🍓' },
+            { word: 'Karpuz', emoji: '🍉' }, { word: 'Muz', emoji: '🍌' }, { word: 'Üzüm', emoji: '🍇' },
+            { word: 'Havuç', emoji: '🥕' }, { word: 'Mısır', emoji: '🌽' }, { word: 'Patates', emoji: '🥔' },
+            { word: 'Kalem', emoji: '✏️' }, { word: 'Kitap', emoji: '📖' }, { word: 'Top', emoji: '⚽' },
+            { word: 'Uçak', emoji: '✈️' }, { word: 'Gemi', emoji: '🚢' }, { word: 'Aslan', emoji: '🦁' }
+        ];
+
+        const wordQueues = { B: [], D: [], OTHER: [] };
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function getNextUniqueWords(pool, key, count) {
+            const res = [];
+            for (let i = 0; i < count; i++) {
+                if (!wordQueues[key].length) wordQueues[key] = shuffleArray(pool);
+                res.push(wordQueues[key].pop());
+            }
+            return res;
+        }
+
+        let synth = null;
+        function ensureAudio() {
+            if (!soundEnabled) return false;
+            try {
+                if (typeof Tone !== 'undefined') {
+                    if (Tone.context.state !== 'running') Tone.start();
+                    if (!synth) synth = new Tone.Synth().toDestination();
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function playCorrectSound(team) {
+            if (!ensureAudio()) return;
+            synth.triggerAttackRelease(team === 'B' ? 'C5' : 'E5', '8n');
+        }
+
+        function playWrongSound() {
+            if (!ensureAudio()) return;
+            synth.triggerAttackRelease('A2', '8n');
+        }
+
+        function playWinSound() {
+            if (!ensureAudio()) return;
+            const now = Tone.now();
+            synth.triggerAttackRelease('C5', '8n', now);
+            synth.triggerAttackRelease('E5', '8n', now + 0.12);
+            synth.triggerAttackRelease('G5', '4n', now + 0.24);
+        }
+
+        function getRoundStage(roundNum) {
+            if (roundNum <= 6) return { key: 'D', label: 'D Harfi Geçenler' };
+            if (roundNum <= 12) return { key: 'B', label: 'B Harfi Geçenler' };
+            return { key: 'BD', label: 'B ve D Harfi Geçenler' };
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updateTimerUI() {
+            document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+            const btn = document.getElementById('timer-toggle-btn');
+            btn.textContent = isTimerRunning ? 'DURDUR' : 'BAŞLAT';
+            btn.className = isTimerRunning
+                ? 'bg-amber-500 hover:bg-amber-600 text-white text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-full'
+                : 'bg-emerald-500 hover:bg-emerald-600 text-white text-[10px] md:text-xs font-bold px-2.5 py-1 rounded-full';
+        }
+
+        function startTimer() {
+            if (isTimerRunning) return;
+            isTimerRunning = true;
+            updateTimerUI();
+            timerInterval = setInterval(() => {
+                timerSeconds++;
+                document.getElementById('timer-display').textContent = formatTime(timerSeconds);
+            }, 1000);
+        }
+
+        function stopTimer() {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+            timerInterval = null;
+            updateTimerUI();
+        }
+
+        function resetTimer() {
+            stopTimer();
+            timerSeconds = 0;
+            updateTimerUI();
+        }
+
+        function updateScoresUI() {
+            document.getElementById('total-score-b').textContent = totalScoreB;
+            document.getElementById('total-score-d').textContent = totalScoreD;
+        }
+
+        function buildGrid(team) {
+            const grid = document.getElementById(team === 'B' ? 'grid-b' : 'grid-d');
+            grid.innerHTML = '';
+            const stage = getRoundStage(currentRound);
+
+            let correctPool = [];
+            let distractors = [];
+            if (stage.key === 'BD') {
+                correctPool = [...getNextUniqueWords(B_WORDS, 'B', 3), ...getNextUniqueWords(D_WORDS, 'D', 3)];
+                distractors = getNextUniqueWords(OTHER_WORDS, 'OTHER', 3);
+            } else if (stage.key === 'D') {
+                correctPool = getNextUniqueWords(D_WORDS, 'D', TARGET_PER_ROUND);
+                distractors = [...getNextUniqueWords(B_WORDS, 'B', 2), ...getNextUniqueWords(OTHER_WORDS, 'OTHER', 1)];
+            } else {
+                correctPool = getNextUniqueWords(B_WORDS, 'B', TARGET_PER_ROUND);
+                distractors = [...getNextUniqueWords(D_WORDS, 'D', 2), ...getNextUniqueWords(OTHER_WORDS, 'OTHER', 1)];
+            }
+
+            const cards = shuffleArray([
+                ...correctPool.map(item => ({ ...item, isCorrect: true })),
+                ...distractors.map(item => ({ ...item, isCorrect: false }))
+            ]);
+
+            const borderClass = team === 'B' ? 'border-blue-300 hover:border-blue-500' : 'border-orange-300 hover:border-orange-500';
+            const textClass = team === 'B' ? 'text-blue-900' : 'text-orange-900';
+
+            cards.forEach((item, i) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `game-card bg-white rounded-2xl md:rounded-3xl border-4 ${borderClass} p-1.5 md:p-2.5 flex flex-col items-center justify-center aspect-square animate-pop-in`;
+                btn.style.animationDelay = `${i * 0.03}s`;
+                btn.innerHTML = `
+                    <span class="text-4xl sm:text-5xl md:text-6xl mb-1 leading-none">${item.emoji}</span>
+                    <span class="text-xs sm:text-sm md:text-base font-bold ${textClass}">${item.word}</span>
+                `;
+                btn.addEventListener('click', () => handleCardClick(btn, item, team));
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleCardClick(cardEl, item, team) {
+            if (cardEl.dataset.collected === 'true') return;
+            if (!isTimerRunning) startTimer();
+
+            if (item.isCorrect) {
+                cardEl.dataset.collected = 'true';
+                cardEl.classList.add('animate-collect');
+                playCorrectSound(team);
+
+                const basket = document.getElementById(team === 'B' ? 'basket-b' : 'basket-d');
+                basket.classList.remove('basket-bounce');
+                void basket.offsetWidth;
+                basket.classList.add('basket-bounce');
+
+                const basketItems = document.getElementById(team === 'B' ? 'basket-items-b' : 'basket-items-d');
+                const span = document.createElement('span');
+                span.textContent = item.emoji;
+                span.className = 'text-2xl md:text-3xl animate-pop-in inline-block -mx-0.5';
+                basketItems.appendChild(span);
+
+                if (team === 'B') { roundScoreB++; totalScoreB++; }
+                else { roundScoreD++; totalScoreD++; }
+                updateScoresUI();
+
+                if (roundScoreB >= TARGET_PER_ROUND || roundScoreD >= TARGET_PER_ROUND) {
+                    stopTimer();
+                    playWinSound();
+                    setTimeout(() => setupRound(currentRound < TOTAL_ROUNDS ? currentRound + 1 : 1), 450);
+                }
+            } else {
+                playWrongSound();
+                cardEl.classList.remove('animate-shake');
+                void cardEl.offsetWidth;
+                cardEl.classList.add('animate-shake');
+                setTimeout(() => cardEl.classList.remove('animate-shake'), 450);
+            }
+        }
+
+        function setupRound(roundNum) {
+            currentRound = Math.max(1, Math.min(TOTAL_ROUNDS, roundNum));
+            roundScoreB = 0;
+            roundScoreD = 0;
+            resetTimer();
+
+            document.getElementById('basket-items-b').innerHTML = '';
+            document.getElementById('basket-items-d').innerHTML = '';
+
+            const stage = getRoundStage(currentRound);
+            document.getElementById('title-text-b').textContent = stage.label;
+            document.getElementById('title-text-d').textContent = stage.label;
+
+            document.getElementById('prev-round-btn').disabled = currentRound === 1;
+            document.getElementById('next-round-btn').disabled = currentRound === TOTAL_ROUNDS;
+
+            buildGrid('B');
+            buildGrid('D');
+            updateScoresUI();
+        }
+
+        function isFullscreenActive() {
+            return !!(document.fullscreenElement || document.webkitFullscreenElement);
+        }
+
+        function toggleFullscreen() {
+            const el = document.documentElement;
+            if (!isFullscreenActive()) {
+                (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
+            } else {
+                (document.exitFullscreen || document.webkitExitFullscreen)?.call(document)?.catch?.(() => {});
+            }
+        }
+
+        document.getElementById('timer-toggle-btn').addEventListener('click', () => isTimerRunning ? stopTimer() : startTimer());
+        document.getElementById('prev-round-btn').addEventListener('click', () => setupRound(currentRound - 1));
+        document.getElementById('next-round-btn').addEventListener('click', () => setupRound(currentRound + 1));
+        document.getElementById('sound-toggle').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').textContent = soundEnabled ? '🔊' : '🔇';
+        });
+        document.getElementById('fullscreen-toggle').addEventListener('click', toggleFullscreen);
+        document.getElementById('start-game-btn').addEventListener('click', () => {
+            ensureAudio();
+            document.getElementById('start-screen').classList.add('hidden');
+            setupRound(1);
+        });
+
+        setupRound(1);
+    </script>
+</body>
+</html>
