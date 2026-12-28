@@ -53,10 +53,11 @@ svg{display:block}
 .prog i{display:block;height:100%;width:0;background:var(--tc);border-radius:99px;transition:width .5s}
 .pc{font-size:max(14px,3.4vmin);flex:none;min-width:8vmin;text-align:right}
 .sbox{flex:none;min-height:20vh;display:flex;align-items:center;justify-content:center;text-align:center;font-size:min(7.2vmin,5.4vw);line-height:1.1;padding:0 1vmin;background:#fff;border-radius:3vmin;box-shadow:0 .8vmin 0 rgba(47,42,90,.15)}
+.sbox .brk{font-size:.7em;display:flex;flex-direction:column;align-items:center;gap:1.6vmin;color:var(--tc)}.sbox .brk .go2{font-size:1.4em;padding:.5vmin 3vmin;animation:pulse 1.1s ease-in-out infinite alternate}
 .sbox .q{font-size:1.8em;color:var(--pink)}
 .timer{flex:none;height:1.8vmin;background:rgba(47,42,90,.12);border-radius:9px;overflow:hidden}
 .timer i{display:block;height:100%;width:0;background:var(--orange)}
-.timer i.run{width:100%;animation:tm 3s linear forwards}
+.timer i.run{width:100%;animation:tm 6s linear forwards}
 @keyframes tm{to{width:0}}
 .opts{flex:1;display:flex;flex-direction:column;gap:1.4vmin;min-height:0}
 .opt{flex:1;min-height:0;display:grid;place-items:center;font-size:min(13vmin,10vw);line-height:1;background:#fff;border-radius:3vmin;border:.6vmin solid #fff;box-shadow:0 .8vmin 0 rgba(47,42,90,.18);transition:transform .15s}
@@ -177,7 +178,7 @@ async function runTeam(t,g){
    opts.classList.add('wait');opts.innerHTML='';
    sbox.textContent=s.t;
    ti.classList.remove('run');ti.offsetWidth;ti.classList.add('run');
-   await sleep(3000);if(g.stop)return;
+   await sleep(6000);if(g.stop)return;
    ti.classList.remove('run');sbox.innerHTML='<span class="q">?</span>';
    const o=g.cur[1-t]||pick(POOL[1-t]);
    const list=shuffle([s,o]);
@@ -193,6 +194,9 @@ async function runTeam(t,g){
    if(g.stop)return;
   }
   g.cnt[t]=k+1;bar.style.width=(100*(k+1)/goal)+'%';pc.textContent=(k+1)+'/'+goal;
+ if(k<goal-1){opts.classList.add('wait');opts.innerHTML='';ti.classList.remove('run');
+  sbox.innerHTML='<span class="brk">Sıradaki öğrenci<button class="btn go2" type="button">Devam Et</button></span>';
+  await new Promise(r=>{sbox.querySelector('.go2').onclick=()=>{sfx.tap();r()}});if(g.stop)return}
  }
  if(!g.stop){g.stop=true;win(t)}
 }
